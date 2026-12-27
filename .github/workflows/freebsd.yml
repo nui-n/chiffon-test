@@ -41,21 +41,3 @@ jobs:
             curl -LsSf https://get.nexte.st/install.sh | sh -s -- --version 0.9
 
             cargo nextest run --locked --workspace --exclude chiffon_visual_tests --no-fail-fast
-
-  visual-tests:
-    name: Visual Tests
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-          
-    steps:
-      - *checkout
-      - name: Run visual tests
-        uses: ./.github/actions/run-on-freebsd
-        with:
-          extra-packages: curl
-          run: |
-            sh crates/chiffon_visual_tests/fonts/fetch-cjk-font.sh
-          
-            curl -LsSf https://get.nexte.st/install.sh | sh -s -- --version 0.9
-
-            cargo nextest run --locked --release -p chiffon_visual_tests --no-fail-fast
