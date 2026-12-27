@@ -166,6 +166,7 @@ mod tests {
         }
     }
 
+    #[cfg(target_os = "linux")]
     #[test]
     #[expect(
         clippy::disallowed_methods,
@@ -183,6 +184,7 @@ mod tests {
         .0
     }
 
+    #[cfg(target_os = "linux")]
     async fn check_service_lifecycle() -> anyhow::Result<()> {
         let (_bus, address) = TestBus::start()?;
         let modern_profile = Arc::new(parking_lot::Mutex::new("balanced".to_owned()));

@@ -24,7 +24,15 @@ runs:
         cache-after-prepare: true
         prepare: |
           pkg install -y \
-            rustup-init pkgconf fontconfig dejavu libxkbcommon libxcb vulkan-loader wayland ${{ inputs.extra-packages }}
+            dejavu \
+            fontconfig \
+            libxkbcommon \
+            libxcb \
+            mesa-dri \
+            pkgconf \
+            rustup-init \
+            vulkan-loader \
+            wayland ${{ inputs.extra-packages }}
         run: |
           rustup-init -y --profile minimal --default-toolchain none
           . "$HOME/.cargo/env"
@@ -32,5 +40,7 @@ runs:
           cat .cargo/ci-config.toml >> .cargo/config.toml
 
           rustc --version
+
+          ls -la /usr/local/share/vulkan/icd.d/
 
           ${{ inputs.run }}
