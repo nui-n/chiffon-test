@@ -1,0 +1,7 @@
+error: Derive must have an #[app] attribute to detect the &mut App field
+ --> tests/ui/fail/derive_app_context_missing_app.rs:1:10
+  |
+1 | #[derive(chiffon::AppContext)]
+  |          ^^^^^^^^^^^^^^^^
+  |
+  = note: this error originates in the derive macro `chiffon::AppContext` (in Nightly builds, run with -Z macro-backtrace for more info)

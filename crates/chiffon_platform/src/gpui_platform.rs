@@ -1,0 +1,159 @@
+#![doc = include_str!("../README.md")]
+
+pub use chiffon::Platform;
+
+#[cfg(target_family = "wasm")]
+pub use chiffon_platform_web::WebBackendPreference;
+
+use std::rc::Rc;
+
+/// Returns a background executor for the current platform.
+pub fn background_executor() -> chiffon::BackgroundExecutor {
+    current_platform(true)
+        .foreground_executor()
+        .background_executor()
+}
+
+pub fn application() -> chiffon::Application {
+    chiffon::Application::with_platform(current_platform(false))
+}
+
+/// Returns an app that runs without a display server or GPU.
+///
+/// On Linux, FreeBSD, illumos, macOS and Windows, its windows lay out, shape text and run frames on
+/// a timer, but show nothing and receive no input from the system. Send them input with
+/// [`chiffon::Window::dispatch_event`]. iOS and the web have no headless mode and open real windows.
+///
+/// On Linux and FreeBSD, enable the `text-system`, `wayland` or `x11` feature to shape text. Without
+/// them, every character has the same width. illumos supports only headless apps: enable
+/// `text-system` there, not `wayland` or `x11`.
+pub fn headless() -> chiffon::Application {
+    chiffon::Application::with_platform(current_platform(true))
+}
+
+/// Returns a Linux app that may switch among `allowed_modes`.
+///
+/// It starts windowed in the process's own environment, or headless if that names no allowed
+/// display server. Set another initial mode with [`chiffon::Application::with_windowing`], and
+/// switch later with [`chiffon::App::request_windowing`].
+#[cfg(all(
+    any(target_os = "linux", target_os = "freebsd", target_os = "illumos"),
+    not(target_env = "ohos")
+))]
+pub fn linux(allowed_modes: chiffon::WindowingModes) -> chiffon::Application {
+    chiffon::Application::with_platform(chiffon_platform_linux::linux_platform(allowed_modes))
+}
+
+#[cfg(target_family = "wasm")]
+pub fn application_with_web_backend(backend_preference: WebBackendPreference) -> chiffon::Application {
+    let platform = Rc::new(chiffon_platform_web::WebPlatform::new_with_backend(
+        true,
+        backend_preference,
+    ));
+    chiffon::Application::with_platform(platform)
+}
+
+/// Unlike `application`, this function returns a single-threaded web application.
+#[cfg(target_family = "wasm")]
+pub fn single_threaded_web() -> chiffon::Application {
+    let platform = Rc::new(chiffon_platform_web::WebPlatform::new(false));
+    chiffon::Application::with_platform(platform)
+}
+
+/// Initializes panic hooks and logging for the web platform.
+/// Call this before running the application in a wasm_bindgen entrypoint.
+#[cfg(target_family = "wasm")]
+pub fn web_init() {
+    console_error_panic_hook::set_once();
+    chiffon_platform_web::init_logging();
+}
+
+/// Returns the default [`Platform`] for the current OS.
+pub fn current_platform(headless: bool) -> Rc<dyn Platform> {
+    cfg_select! {
+        target_os = "ios" => chiffon_platform_ios::current_platform(headless),
+        target_os = "macos" => Rc::new(chiffon_platform_macos::MacPlatform::new(headless)),
+        target_os = "windows" => Rc::new(
+            chiffon_platform_windows::WindowsPlatform::new(headless)
+                .expect("failed to initialize Windows platform"),
+        ),
+        all(
+            any(target_os = "linux", target_os = "freebsd", target_os = "illumos"),
+            not(target_env = "ohos")
+        ) => chiffon_platform_linux::current_platform(headless),
+        target_family = "wasm" => {
+            let _ = headless;
+            Rc::new(chiffon_platform_web::WebPlatform::new_with_backend(
+                true,
+                chiffon_platform_web::WebBackendPreference::Auto,
+            ))
+        },
+    }
+}
+
+/// Returns a platform for `chiffon::VisualTestAppContext`, which opens native windows without
+/// running the platform's event loop.
+///
+/// # Panics
+///
+/// Panics if this process can't show windows, for example without a Wayland or X11 display on
+/// Linux and FreeBSD. Always panics on illumos, which only supports headless apps.
+#[cfg(all(feature = "test-support", not(target_family = "wasm")))]
+pub fn visual_test_platform() -> Rc<dyn Platform> {
+    cfg_select! {
+        target_os = "windows" => Rc::new(
+            chiffon_platform_windows::WindowsPlatform::connected_for_visual_test()
+                .expect("failed to initialize Windows platform"),
+        ),
+        all(
+            any(target_os = "linux", target_os = "freebsd", target_os = "illumos"),
+            not(target_env = "ohos")
+        ) => chiffon_platform_linux::visual_test_platform(),
+        _ => current_platform(false),
+    }
+}
+
+/// Returns the current platform's [`current_text_system`] for benchmark contexts, built once
+/// per thread and shared by every context on it.
+#[cfg(feature = "bench-support")]
+pub fn bench_text_system() -> std::sync::Arc<dyn chiffon::PlatformTextSystem> {
+    thread_local! {
+        static TEXT_SYSTEM: std::sync::Arc<dyn chiffon::PlatformTextSystem> = current_text_system();
+    }
+    TEXT_SYSTEM.with(|text_system| text_system.clone())
+}
+
+/// Returns a new instance of the current platform's real text system, built without a
+/// [`Platform`].
+///
+/// The macOS platform can only be created on the main thread, so tests and benchmarks that exercise text shaping use this instead of
+/// `current_platform(true).text_system()`.
+#[cfg(feature = "text-system")]
+pub fn current_text_system() -> std::sync::Arc<dyn chiffon::PlatformTextSystem> {
+    cfg_select! {
+        target_os = "linux" => {
+            std::sync::Arc::new(chiffon_renderer_wgpu::CosmicTextSystem::new("IBM Plex Sans"))
+        }
+        target_os = "windows" => {
+            chiffon_platform_windows::text_system().expect("failed to create DirectWriteTextSystem")
+        }
+        target_os = "macos" => std::sync::Arc::new(chiffon_platform_macos::AppleTextSystem::new()),
+        _ => current_platform(true).text_system(),
+    }
+}
+
+/// Returns a new [`HeadlessRenderer`] for the current platform, if available.
+#[cfg(feature = "headless-renderer")]
+pub fn current_headless_renderer() -> anyhow::Result<Option<Box<dyn chiffon::PlatformHeadlessRenderer>>>
+{
+    cfg_select! {
+        target_os = "macos" => Ok(Some(Box::new(
+            chiffon_platform_macos::metal_renderer::MetalHeadlessRenderer::new()?,
+        ))),
+        target_os = "linux" => Ok(Some(Box::new(chiffon_renderer_wgpu::WgpuHeadlessRenderer::new()?))),
+        target_os = "windows" => Ok(Some(Box::new(
+            chiffon_platform_windows::D3D11HeadlessRenderer::new()?,
+        ))),
+        _ => Ok(None),
+    }
+}
