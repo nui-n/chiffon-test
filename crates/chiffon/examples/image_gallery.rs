@@ -1,7 +1,3 @@
-#![cfg_attr(target_family = "wasm", no_main)]
-
-#[path = "example_support/fonts.rs"]
-mod example_support;
 #[path = "example_support/image_http.rs"]
 mod image_http;
 
@@ -36,10 +32,7 @@ impl Render for ImageGallery {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let gallery_image = |index| {
             let id = self.total_count + index;
-            #[cfg(not(target_family = "wasm"))]
             let url = image_http::fixture_url(id);
-            #[cfg(target_family = "wasm")]
-            let url = format!("https://picsum.photos/400/200?t={id}");
             img(url).size_20()
         };
 
@@ -237,15 +230,8 @@ impl ImageCache for SimpleLruCache {
 actions!(image, [Quit]);
 
 fn run_example() {
-    #[cfg(not(target_family = "wasm"))]
     let app = chiffon_platform::application();
-    #[cfg(target_family = "wasm")]
-    let app = chiffon_platform::single_threaded_web();
     image_http::with_client(app).run(move |cx: &mut App| {
-        if !example_support::load_fonts(cx) {
-            return;
-        }
-
         cx.activate(true);
         cx.on_action(|_: &Quit, cx| cx.quit());
         cx.bind_keys([KeyBinding::new("cmd-q", Quit, None)]);
@@ -278,15 +264,7 @@ fn run_example() {
     });
 }
 
-#[cfg(not(target_family = "wasm"))]
 fn main() {
     env_logger::init();
-    run_example();
-}
-
-#[cfg(target_family = "wasm")]
-#[wasm_bindgen::prelude::wasm_bindgen(start)]
-pub fn start() {
-    chiffon_platform::web_init();
     run_example();
 }

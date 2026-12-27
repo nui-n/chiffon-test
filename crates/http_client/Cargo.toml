@@ -1,14 +1,15 @@
 [package]
 name = "chiffon_http_client"
 version.workspace = true
-edition.workspace = true
+description = "HTTP client abstractions for Chiffon"
 publish.workspace = true
+edition.workspace = true
 license.workspace = true
 repository.workspace = true
 keywords = ["chiffon", "http", "client"]
 categories = ["web-programming::http-client"]
 readme = "README.md"
-description = "HTTP client abstractions for Chiffon"
+
 
 [lints]
 workspace = true

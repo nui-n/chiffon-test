@@ -1,7 +1,3 @@
-#![cfg_attr(target_family = "wasm", no_main)]
-
-#[path = "../example_support/fonts.rs"]
-mod example_support;
 #[path = "../example_support/image_http.rs"]
 mod image_http;
 
@@ -79,9 +75,6 @@ struct ImageShowcase {
 
 impl Render for ImageShowcase {
     fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
-        #[cfg(target_family = "wasm")]
-        let badge = "https://github.com/zed-industries/zed/actions/workflows/ci.yml/badge.svg";
-        #[cfg(not(target_family = "wasm"))]
         let badge = image_http::fixture_url(2);
         div()
             .id("main")
@@ -165,9 +158,6 @@ fn run_example() {
         base: manifest_dir.join("examples"),
     })
     .run(move |cx: &mut App| {
-        if !example_support::load_fonts(cx) {
-            return;
-        }
         cx.activate(true);
         cx.on_action(|_: &Quit, cx| cx.quit());
         cx.bind_keys([KeyBinding::new("cmd-q", Quit, None)]);
@@ -198,9 +188,6 @@ fn run_example() {
                 local_resource: manifest_dir
                     .join("examples/image/exif-orientation-rotate-180.jpg")
                     .into(),
-                #[cfg(target_family = "wasm")]
-                remote_resource: "https://picsum.photos/800/400".into(),
-                #[cfg(not(target_family = "wasm"))]
                 remote_resource: image_http::fixture_url(0).into(),
                 asset_resource: "image/color.svg".into(),
             })
@@ -209,15 +196,7 @@ fn run_example() {
     });
 }
 
-#[cfg(not(target_family = "wasm"))]
 fn main() {
     env_logger::init();
-    run_example();
-}
-
-#[cfg(target_family = "wasm")]
-#[wasm_bindgen::prelude::wasm_bindgen(start)]
-pub fn start() {
-    chiffon_platform::web_init();
     run_example();
 }

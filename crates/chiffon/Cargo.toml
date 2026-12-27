@@ -6,9 +6,9 @@ publish.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
-readme = "README.md"
 keywords = ["gui", "ui", "desktop", "gpu", "cross-platform"]
 categories = ["gui"]
+readme = "README.md"
 # The examples load this at runtime; it is most of the packaged size.
 exclude = ["examples/image/black-cat-typing.gif"]
 # Links no native library. `links` lets `build.rs` pass this crate's source
@@ -22,10 +22,23 @@ workspace = true
 [features]
 default = ["font-kit", "wayland", "x11", "image"]
 image = [
-    "dep:image", "image/bmp", "image/dds", "image/exr", "image/ff",
-    "image/gif", "image/hdr", "image/ico", "image/jpeg", "image/png",
-    "image/pnm", "image/qoi", "image/rayon", "image/tga", "image/tiff",
-    "image/webp", "resvg/raster-images",
+    "dep:image",
+    "image/bmp",
+    "image/dds",
+    "image/exr",
+    "image/ff",
+    "image/gif",
+    "image/hdr",
+    "image/ico",
+    "image/jpeg",
+    "image/png",
+    "image/pnm",
+    "image/qoi",
+    "image/rayon",
+    "image/tga",
+    "image/tiff",
+    "image/webp",
+    "resvg/raster-images",
 ]
 test-support = [
     "headless-renderer",
@@ -39,7 +52,12 @@ test-support = [
     "dep:futures-concurrency",
     "dep:postage",
 ]
-bench-support = ["headless-renderer", "profiler", "dep:criterion", "dep:bench_metrics"]
+bench-support = [
+    "headless-renderer",
+    "profiler",
+    "dep:criterion",
+    "dep:bench_metrics",
+]
 # Preserve the published feature name while consumers migrate to `bench-support`.
 bench = ["bench-support"]
 inspector = ["chiffon_macros/inspector"]
@@ -72,7 +90,13 @@ bitflags.workspace = true
 
 bench_metrics = { workspace = true, optional = true }
 criterion = { workspace = true, optional = true }
-derive_more = { workspace = true, features = ["add", "add_assign", "mul", "mul_assign", "not"] }
+derive_more = { workspace = true, features = [
+    "add",
+    "add_assign",
+    "mul",
+    "mul_assign",
+    "not",
+] }
 env_logger = { workspace = true, optional = true }
 etagere.workspace = true
 futures.workspace = true
@@ -146,11 +170,6 @@ dioxus-cli-config = { version = "=0.7.10", optional = true }
 dioxus-devtools-types = { version = "=0.7.10", optional = true }
 subsecond = { version = "=0.7.10", optional = true }
 
-[target.'cfg(target_family = "wasm")'.dependencies]
-getrandom = { version = "0.3.4", features = ["wasm_js"] }
-uuid = { workspace = true, features = ["js"] }
-jiff = { workspace = true, features = ["js"] }
-
 
 [target.'cfg(any(target_os = "macos", target_os = "ios"))'.dependencies]
 objc2-core-foundation.workspace = true
@@ -178,7 +197,11 @@ backtrace.workspace = true
 env_logger.workspace = true
 futures-concurrency.workspace = true
 postage = { workspace = true, features = ["blocking"] }
-chiffon_platform = { workspace = true, features = ["font-kit", "wayland", "x11"] }
+chiffon_platform = { workspace = true, features = [
+    "font-kit",
+    "wayland",
+    "x11",
+] }
 chiffon_util.workspace = true
 lyon_extra = "1.1.0"
 rand = { workspace = true, default-features = true }
@@ -193,17 +216,9 @@ proptest.workspace = true
 [target.'cfg(target_os = "macos")'.dev-dependencies]
 objc2.workspace = true
 
-[target.'cfg(target_family = "wasm")'.dev-dependencies]
-chiffon_platform_web.workspace = true
-wasm-bindgen.workspace = true
-web-sys.workspace = true
-
 [package.metadata.cargo-shear]
-ignored = [
-    "getrandom",
-    "objc2",
-    "objc2-metal",
-]
+ignored = ["getrandom", "objc2", "objc2-metal"]
+
 
 [[test]]
 name = "test_platform"

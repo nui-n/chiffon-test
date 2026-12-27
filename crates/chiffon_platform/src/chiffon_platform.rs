@@ -2,9 +2,6 @@
 
 pub use chiffon::Platform;
 
-#[cfg(target_family = "wasm")]
-pub use chiffon_platform_web::WebBackendPreference;
-
 use std::rc::Rc;
 
 /// Returns a background executor for the current platform.
@@ -44,36 +41,9 @@ pub fn linux(allowed_modes: chiffon::WindowingModes) -> chiffon::Application {
     chiffon::Application::with_platform(chiffon_platform_linux::linux_platform(allowed_modes))
 }
 
-#[cfg(target_family = "wasm")]
-pub fn application_with_web_backend(
-    backend_preference: WebBackendPreference,
-) -> chiffon::Application {
-    let platform = Rc::new(chiffon_platform_web::WebPlatform::new_with_backend(
-        true,
-        backend_preference,
-    ));
-    chiffon::Application::with_platform(platform)
-}
-
-/// Unlike `application`, this function returns a single-threaded web application.
-#[cfg(target_family = "wasm")]
-pub fn single_threaded_web() -> chiffon::Application {
-    let platform = Rc::new(chiffon_platform_web::WebPlatform::new(false));
-    chiffon::Application::with_platform(platform)
-}
-
-/// Initializes panic hooks and logging for the web platform.
-/// Call this before running the application in a wasm_bindgen entrypoint.
-#[cfg(target_family = "wasm")]
-pub fn web_init() {
-    console_error_panic_hook::set_once();
-    chiffon_platform_web::init_logging();
-}
-
 /// Returns the default [`Platform`] for the current OS.
 pub fn current_platform(headless: bool) -> Rc<dyn Platform> {
     cfg_select! {
-        target_os = "ios" => chiffon_platform_ios::current_platform(headless),
         target_os = "macos" => Rc::new(chiffon_platform_macos::MacPlatform::new(headless)),
         target_os = "windows" => Rc::new(
             chiffon_platform_windows::WindowsPlatform::new(headless)
@@ -83,13 +53,6 @@ pub fn current_platform(headless: bool) -> Rc<dyn Platform> {
             any(target_os = "linux", target_os = "freebsd", target_os = "illumos"),
             not(target_env = "ohos")
         ) => chiffon_platform_linux::current_platform(headless),
-        target_family = "wasm" => {
-            let _ = headless;
-            Rc::new(chiffon_platform_web::WebPlatform::new_with_backend(
-                true,
-                chiffon_platform_web::WebBackendPreference::Auto,
-            ))
-        },
     }
 }
 
@@ -133,13 +96,13 @@ pub fn bench_text_system() -> std::sync::Arc<dyn chiffon::PlatformTextSystem> {
 #[cfg(feature = "text-system")]
 pub fn current_text_system() -> std::sync::Arc<dyn chiffon::PlatformTextSystem> {
     cfg_select! {
-        target_os = "linux" => {
-            std::sync::Arc::new(chiffon_renderer_wgpu::CosmicTextSystem::new("IBM Plex Sans"))
-        }
+        target_os = "macos" => std::sync::Arc::new(chiffon_platform_macos::AppleTextSystem::new()),
         target_os = "windows" => {
             chiffon_platform_windows::text_system().expect("failed to create DirectWriteTextSystem")
         }
-        target_os = "macos" => std::sync::Arc::new(chiffon_platform_macos::AppleTextSystem::new()),
+        target_os = "linux" => {
+            std::sync::Arc::new(chiffon_renderer_wgpu::CosmicTextSystem::new("IBM Plex Sans"))
+        }
         _ => current_platform(true).text_system(),
     }
 }
@@ -152,10 +115,10 @@ pub fn current_headless_renderer()
         target_os = "macos" => Ok(Some(Box::new(
             chiffon_platform_macos::metal_renderer::MetalHeadlessRenderer::new()?,
         ))),
-        any(target_os = "linux", target_os = "freebsd") => Ok(Some(Box::new(chiffon_renderer_wgpu::WgpuHeadlessRenderer::new()?))),
         target_os = "windows" => Ok(Some(Box::new(
             chiffon_platform_windows::D3D11HeadlessRenderer::new()?,
         ))),
+        any(target_os = "linux", target_os = "freebsd") => Ok(Some(Box::new(chiffon_renderer_wgpu::WgpuHeadlessRenderer::new()?))),
         _ => Ok(None),
     }
 }

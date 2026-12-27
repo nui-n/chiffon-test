@@ -14,10 +14,6 @@
 //!   page's own background color.
 
 #[cfg(target_os = "macos")]
-#[path = "example_support/fonts.rs"]
-mod example_support;
-
-#[cfg(target_os = "macos")]
 mod example {
     use chiffon::{
         App, Context, FocusHandle, KeyBinding, KeyDownEvent, MouseButton, MouseMoveEvent,
@@ -544,9 +540,6 @@ mod example {
 
     pub(super) fn run() {
         chiffon_platform::application().run(|cx: &mut App| {
-            if !crate::example_support::load_fonts(cx) {
-                return;
-            }
             cx.bind_keys([
                 KeyBinding::new("cmd-shift-p", TogglePalette, None),
                 KeyBinding::new("escape", DismissPalette, None),

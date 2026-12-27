@@ -1,5 +1,3 @@
-#![cfg_attr(target_family = "wasm", no_main)]
-
 #[cfg(not(target_family = "wasm"))]
 use std::{
     io::{self, BufRead as _},

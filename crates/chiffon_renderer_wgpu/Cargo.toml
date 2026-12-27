@@ -1,14 +1,15 @@
 [package]
 name = "chiffon_renderer_wgpu"
 version.workspace = true
-edition.workspace = true
-publish.workspace = true
-license.workspace = true
 description = "A wgpu renderer for Chiffon"
+publish.workspace = true
+edition.workspace = true
+license.workspace = true
 repository.workspace = true
 keywords = ["chiffon", "wgpu", "gpu", "rendering"]
 categories = ["rendering"]
 readme = "README.md"
+
 
 [lints]
 workspace = true
@@ -48,15 +49,17 @@ chiffon_util.workspace = true
 font-kit = { workspace = true, optional = true }
 
 [target.'cfg(any(target_os = "linux", target_os = "freebsd"))'.dependencies]
-wgpu = { workspace = true, features = ["std", "metal", "gles", "vulkan", "wgsl", "webgpu"] }
+wgpu = { workspace = true, features = [
+    "std",
+    "metal",
+    "gles",
+    "vulkan",
+    "wgsl",
+    "webgpu",
+] }
 
 [target.'cfg(not(any(target_os = "linux", target_os = "freebsd")))'.dependencies]
 wgpu = { workspace = true, default-features = true }
-
-[target.'cfg(target_family = "wasm")'.dependencies]
-js-sys.workspace = true
-web-sys = { workspace = true, features = ["HtmlCanvasElement"] }
-wgpu = { workspace = true, features = ["webgl"] }
 
 [dev-dependencies]
 criterion.workspace = true

@@ -1,14 +1,18 @@
 [package]
 name = "chiffon_util"
 version.workspace = true
+description = "Common utilities and extension traits for Chiffon"
 publish.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "Common utilities and extension traits for Chiffon"
 repository.workspace = true
 keywords = ["chiffon", "utilities"]
 categories = ["rust-patterns"]
 readme = "README.md"
+
+
+[lints]
+workspace = true
 
 [lib]
 doctest = false
@@ -20,6 +24,3 @@ rustc-hash.workspace = true
 
 [target.'cfg(target_os = "windows")'.dependencies]
 which.workspace = true
-
-[lints]
-workspace = true

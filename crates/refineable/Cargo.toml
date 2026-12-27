@@ -1,14 +1,15 @@
 [package]
 name = "chiffon_refineable"
 version.workspace = true
-edition.workspace = true
+description = "Derive composable partial updates for Rust structs"
 publish.workspace = true
+edition.workspace = true
 license.workspace = true
 repository.workspace = true
 keywords = ["chiffon", "derive", "refinement"]
 categories = ["rust-patterns"]
 readme = "README.md"
-description = "Derive composable partial updates for Rust structs"
+
 
 [lints]
 workspace = true

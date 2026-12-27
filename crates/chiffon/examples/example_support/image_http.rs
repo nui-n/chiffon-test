@@ -1,12 +1,6 @@
 use chiffon::Application;
 use std::sync::Arc;
 
-#[cfg(target_family = "wasm")]
-pub(crate) fn with_client(app: Application) -> Application {
-    let client = chiffon_platform_web::FetchHttpClient::new(app.foreground_executor().to_send());
-    app.with_http_client(Arc::new(client))
-}
-
 #[cfg(not(target_family = "wasm"))]
 const IMAGES: &[(&str, &str, &[u8])] = &[
     (
@@ -59,7 +53,6 @@ fn fixture_client() -> Arc<dyn http_client::HttpClient> {
     })
 }
 
-#[cfg(not(target_family = "wasm"))]
 pub(crate) fn with_client(app: Application) -> Application {
     app.with_http_client(fixture_client())
 }

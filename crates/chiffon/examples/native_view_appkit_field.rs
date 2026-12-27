@@ -8,10 +8,6 @@
 //! itself and prints whether the field still had it half a second later.
 
 #[cfg(target_os = "macos")]
-#[path = "example_support/fonts.rs"]
-mod example_support;
-
-#[cfg(target_os = "macos")]
 mod example {
     use chiffon::{
         App, Context, Focusable as _, NativeView, Task, TaskExt as _, Window, WindowOptions, div,
@@ -203,9 +199,6 @@ mod example {
 
     pub(super) fn run() {
         chiffon_platform::application().run(|cx: &mut App| {
-            if !crate::example_support::load_fonts(cx) {
-                return;
-            }
             cx.open_window(WindowOptions::default(), |window, cx| {
                 cx.new(|cx| Example::new(window, cx))
             })

@@ -1,8 +1,3 @@
-#![cfg_attr(target_family = "wasm", no_main)]
-
-#[path = "example_support/fonts.rs"]
-mod example_support;
-
 use chiffon::{
     App, Bounds, Context, Window, WindowBounds, WindowOptions, div, prelude::*, px, size,
 };
@@ -51,9 +46,6 @@ impl Render for Scrollable {
 
 fn run_example() {
     application().run(|cx: &mut App| {
-        if !example_support::load_fonts(cx) {
-            return;
-        }
         let bounds = Bounds::centered(None, size(px(500.), px(500.0)), cx);
         cx.open_window(
             WindowOptions {
@@ -67,14 +59,6 @@ fn run_example() {
     });
 }
 
-#[cfg(not(target_family = "wasm"))]
 fn main() {
-    run_example();
-}
-
-#[cfg(target_family = "wasm")]
-#[wasm_bindgen::prelude::wasm_bindgen(start)]
-pub fn start() {
-    chiffon_platform::web_init();
     run_example();
 }

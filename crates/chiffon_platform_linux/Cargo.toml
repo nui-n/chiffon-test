@@ -1,10 +1,10 @@
 [package]
 name = "chiffon_platform_linux"
 version.workspace = true
-edition.workspace = true
-publish.workspace = true
-license.workspace = true
 description = "Wayland and X11 support for Chiffon on Linux and FreeBSD"
+publish.workspace = true
+edition.workspace = true
+license.workspace = true
 repository.workspace = true
 keywords = ["chiffon", "linux", "freebsd", "wayland", "x11"]
 categories = ["gui", "os::linux-apis", "os::freebsd-apis"]
@@ -67,7 +67,9 @@ bytemuck.workspace = true
 futures.workspace = true
 chiffon.workspace = true
 chiffon_util.workspace = true
-chiffon_renderer_wgpu = { workspace = true, optional = true, features = ["font-kit"] }
+chiffon_renderer_wgpu = { workspace = true, optional = true, features = [
+    "font-kit",
+] }
 http_client.workspace = true
 libc.workspace = true
 log.workspace = true
@@ -77,10 +79,7 @@ url.workspace = true
 uuid.workspace = true
 
 # Always used
-oo7 = { workspace = true, features = [
-    "async-std",
-    "native_crypto",
-] }
+oo7 = { workspace = true, features = ["async-std", "native_crypto"] }
 calloop = "0.14.3"
 notify-rust.workspace = true
 raw-window-handle.workspace = true

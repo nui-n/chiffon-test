@@ -1,5 +1,3 @@
-#![cfg_attr(target_family = "wasm", no_main)]
-
 //! Compares SVGs animated with [`Svg::with_timed_transformation`], which
 //! moves them in the already painted scene, against the same SVGs animated by
 //! re-rendering with `with_animation`. It shows spinners and pulsing rings.
@@ -8,9 +6,6 @@
 //! scene the count stays put while the SVGs keep animating; when re-rendering
 //! it climbs once per frame. Pass `--rerender` to start in that mode, and
 //! `--max-fps <n>` to cap how often the retained scene is presented.
-
-#[path = "example_support/fonts.rs"]
-mod example_support;
 
 use std::{cell::Cell, time::Duration};
 
@@ -175,9 +170,6 @@ impl Render for SvgAnimationExample {
 
 fn run_example() {
     application().run(|cx: &mut App| {
-        if !example_support::load_fonts(cx) {
-            return;
-        }
         let options = WindowOptions {
             window_bounds: Some(WindowBounds::Windowed(Bounds::centered(
                 None,
@@ -209,14 +201,6 @@ fn run_example() {
     });
 }
 
-#[cfg(not(target_family = "wasm"))]
 fn main() {
-    run_example();
-}
-
-#[cfg(target_family = "wasm")]
-#[wasm_bindgen::prelude::wasm_bindgen(start)]
-pub fn start() {
-    chiffon_platform::web_init();
     run_example();
 }

@@ -1,14 +1,15 @@
 [package]
 name = "chiffon_renderer_d3d11"
 version.workspace = true
-edition.workspace = true
-publish.workspace = true
-license.workspace = true
 description = "A Direct3D 11 renderer for Chiffon"
+publish.workspace = true
+edition.workspace = true
+license.workspace = true
 repository.workspace = true
 keywords = ["chiffon", "direct3d", "d3d11", "rendering"]
 categories = ["rendering", "os::windows-apis"]
 readme = "README.md"
+
 
 [lints]
 workspace = true

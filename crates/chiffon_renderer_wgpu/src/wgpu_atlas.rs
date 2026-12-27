@@ -308,8 +308,6 @@ impl PlatformAtlas for WgpuAtlas {
                 )
             })
         };
-        #[cfg(target_family = "wasm")]
-        self.state.borrow_mut().remove(key);
         #[cfg(not(target_family = "wasm"))]
         if let Some((device, queue, reclaim_poll)) = reclaim_targets {
             match device.poll(wgpu::PollType::Poll) {
@@ -334,8 +332,6 @@ impl PlatformAtlas for WgpuAtlas {
                 )
             })
         };
-        #[cfg(target_family = "wasm")]
-        self.state.borrow_mut().remove_where(predicate);
         #[cfg(not(target_family = "wasm"))]
         if let Some((device, queue, reclaim_poll)) = reclaim_targets {
             match device.poll(wgpu::PollType::Poll) {

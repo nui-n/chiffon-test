@@ -1,14 +1,15 @@
 [package]
 name = "chiffon_sum_tree"
 version.workspace = true
-edition.workspace = true
+description = "A persistent B-tree with configurable subtree summaries"
 publish.workspace = true
+edition.workspace = true
 license.workspace = true
 repository.workspace = true
 keywords = ["chiffon", "btree", "tree", "persistent"]
 categories = ["data-structures"]
 readme = "README.md"
-description = "A persistent B-tree with configurable subtree summaries"
+
 
 [lints]
 workspace = true

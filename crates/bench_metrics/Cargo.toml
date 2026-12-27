@@ -1,14 +1,15 @@
 [package]
 name = "chiffon_bench_metrics"
 version.workspace = true
-edition.workspace = true
-publish.workspace = true
-license.workspace = true
 description = "Criterion measurements beyond wall time, such as hardware counters and allocations"
+publish.workspace = true
+edition.workspace = true
+license.workspace = true
 repository.workspace = true
 keywords = ["chiffon", "criterion", "benchmark", "profiling"]
 categories = ["development-tools::profiling"]
 readme = "README.md"
+
 
 [lints]
 workspace = true

@@ -1,5 +1,3 @@
-#![cfg_attr(target_family = "wasm", no_main)]
-
 //! Example demonstrating Chiffon's testing infrastructure.
 //!
 //! When run normally, this displays an interactive counter window.
@@ -7,9 +5,6 @@
 //!
 //! Run the app: cargo run -p chiffon --example testing
 //! Run tests:   cargo test -p chiffon --example testing --features test-support
-
-#[path = "example_support/fonts.rs"]
-mod example_support;
 
 use chiffon::{
     App, Bounds, Context, FocusHandle, Focusable, Render, Task, Window, WindowBounds,
@@ -185,9 +180,6 @@ impl Render for Counter {
 
 fn run_example() {
     application().run(|cx: &mut App| {
-        if !example_support::load_fonts(cx) {
-            return;
-        }
         cx.bind_keys([
             chiffon::KeyBinding::new("up", Increment, Some("Counter")),
             chiffon::KeyBinding::new("down", Decrement, Some("Counter")),
@@ -209,15 +201,7 @@ fn run_example() {
     });
 }
 
-#[cfg(not(target_family = "wasm"))]
 fn main() {
-    run_example();
-}
-
-#[cfg(target_family = "wasm")]
-#[wasm_bindgen::prelude::wasm_bindgen(start)]
-pub fn start() {
-    chiffon_platform::web_init();
     run_example();
 }
 
