@@ -152,7 +152,7 @@ pub fn current_headless_renderer()
         target_os = "macos" => Ok(Some(Box::new(
             chiffon_platform_macos::metal_renderer::MetalHeadlessRenderer::new()?,
         ))),
-        target_os = "linux" => Ok(Some(Box::new(chiffon_renderer_wgpu::WgpuHeadlessRenderer::new()?))),
+        any(target_os = "linux", target_os = "freebsd") => Ok(Some(Box::new(chiffon_renderer_wgpu::WgpuHeadlessRenderer::new()?))),
         target_os = "windows" => Ok(Some(Box::new(
             chiffon_platform_windows::D3D11HeadlessRenderer::new()?,
         ))),

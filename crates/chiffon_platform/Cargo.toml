@@ -126,7 +126,6 @@ chiffon_platform_windows = { workspace = true, features = ["d3d11", "windows-man
 [target.'cfg(all(any(target_os = "linux", target_os = "freebsd", target_os = "illumos"), not(target_env = "ohos")))'.dependencies]
 chiffon_platform_linux.workspace = true
 
-[target.'cfg(target_os = "linux")'.dependencies]
 chiffon_renderer_wgpu = { workspace = true, optional = true }
 
 [target.'cfg(target_family = "wasm")'.dependencies]

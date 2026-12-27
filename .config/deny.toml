@@ -37,4 +37,6 @@ allow = [
 [advisories]
 ignore = [
     { id = "RUSTSEC-2026-0724", reason = "Waiting for upstream compatibility with zbus >= 6.9.0." },
+    { id = "RUSTSEC-2026-0740", reason = "Waiting for upstream compatibility with fixed zbus versions." },
+    { id = "RUSTSEC-2026-0741", reason = "Waiting for upstream compatibility with fixed zvariant versions." },
 ]
