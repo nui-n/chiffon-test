@@ -6,7 +6,7 @@ runs:
   steps:
     - name: Download the CJK font
       shell: bash
-      run: bash crates/chiffon_visual_tests/fonts/fetch-cjk-font.sh
+      run: sh crates/chiffon_visual_tests/fonts/fetch-cjk-font.sh
 
     - name: Install nextest
       uses: ./.github/actions/install-tool
