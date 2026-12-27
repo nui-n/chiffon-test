@@ -42,6 +42,4 @@ runs:
 
           rustc --version
 
-          ls -la /usr/local/share/vulkan/icd.d/
-
           ${{ inputs.run }}
