@@ -1,0 +1,110 @@
+name: Visual
+
+# Renders the scenes of `chiffon_visual_tests` on Linux, FreeBSD, macOS, and Windows
+# once a day and uploads the resulting images as artifacts.
+
+on:
+  schedule:
+    - cron: "30 7 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Runs wait for each other to avoid overlapping visual test runs.
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+  RUST_BACKTRACE: "1"
+
+jobs:
+  render:
+    name: Render (${{ matrix.os }})
+    runs-on: ${{ matrix.os == 'macos' && 'macos-latest' || matrix.os == 'windows' && 'windows-latest' || 'ubuntu-latest' }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [linux, freebsd, macos, windows]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - if: runner.os == 'Linux' && matrix.os != 'freebsd'
+        uses: ./.github/actions/linux-deps
+
+      - if: matrix.os != 'freebsd'
+        uses: ./.github/actions/setup-rust
+
+      - name: Install nextest
+        if: matrix.os != 'freebsd'
+        uses: ./.github/actions/install-tool
+        with:
+          tool: cargo-nextest@0.9
+
+      - name: Fetch CJK fonts
+        if: matrix.os != 'freebsd'
+        run: sh crates/chiffon_visual_tests/fonts/fetch-cjk-font.sh
+        shell: bash
+
+      - name: Run visual tests
+        if: matrix.os != 'freebsd'
+        run: cargo nextest run --locked --release -p chiffon_visual_tests --no-fail-fast
+        shell: bash
+
+      # The invariants need no baseline: rendering is repeatable,
+      # translating a scene translates its pixels, and so on.
+      - name: Run the visual tests
+        if: matrix.os != 'freebsd'
+        run: cargo test --locked --release -p chiffon_visual_tests
+        shell: bash
+
+      - name: Render the scenes
+        if: ${{ matrix.os != 'freebsd' && !cancelled() }}
+        run: cargo run --locked --release -p chiffon_visual_tests --features test-support --bin render_scenes -- --out "target/visual-scenes/${{ matrix.os }}"
+        shell: bash
+
+      - name: Run visual tests and render scenes on FreeBSD
+        if: matrix.os == 'freebsd'
+        uses: ./.github/actions/run-on-freebsd
+        with:
+          extra-packages: curl
+          run: |
+            sh crates/chiffon_visual_tests/fonts/fetch-cjk-font.sh
+
+            curl -LsSf https://get.nexte.st/install.sh | sh -s -- --version 0.9
+
+            status=0
+
+            cargo nextest run --locked --release -p chiffon_visual_tests --no-fail-fast || status=$?
+
+            cargo test --locked --release -p chiffon_visual_tests || status=$?
+
+            cargo run --locked --release -p chiffon_visual_tests --features test-support --bin render_scenes -- --out "target/visual-scenes/freebsd" || status=$?
+
+            exit "$status"
+
+      - name: Upload invariant failures
+        if: ${{ failure() && !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: visual-invariants-${{ matrix.os }}
+          retention-days: 30
+          path: target/tmp/visual_invariants/*.png
+          if-no-files-found: ignore
+
+      - name: Upload the images
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: visual-scenes-${{ matrix.os }}
+          retention-days: 30
+          path: target/visual-scenes/${{ matrix.os }}
+          if-no-files-found: error
