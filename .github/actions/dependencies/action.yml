@@ -16,8 +16,8 @@ runs:
     - name: Install cargo-shear
       uses: ./.github/actions/install-tool
       with:
-        tool: cargo-shear
+        tool: cargo-shear@1.14
 
     - name: Check unused dependencies
-      run: cargo shear@1.14 --deny-warnings
+      run: cargo shear --deny-warnings
       shell: bash
