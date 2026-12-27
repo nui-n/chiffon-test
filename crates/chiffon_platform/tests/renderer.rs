@@ -3,6 +3,10 @@
 //! These tests draw scenes with [`chiffon_platform::current_headless_renderer`]: Metal on macOS,
 //! Direct3D 11 on Windows and wgpu on Linux, and read back the pixels.
 
+// FreeBSD does not currently provide a headless renderer.
+// Re-enable these tests once a FreeBSD-compatible headless renderer is available.
+#![cfg(not(target_os = "freebsd"))]
+
 use std::borrow::Cow;
 
 use anyhow::{Context as _, Result};
