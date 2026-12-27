@@ -1,6 +1,6 @@
 use crate::{App, EntityId, SharedString, SharedUri, Task};
-use futures::{Future, TryFutureExt};
 use chiffon_util::collections::{FxBuildHasher, FxHashSet};
+use futures::{Future, TryFutureExt};
 
 use std::cell::RefCell;
 use std::fmt::Debug;

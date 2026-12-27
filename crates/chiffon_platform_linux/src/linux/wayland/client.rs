@@ -20,8 +20,8 @@ use calloop::{
     timer::{TimeoutAction, Timer},
 };
 use calloop_wayland_source::WaylandSource;
-use filedescriptor::Pipe;
 use chiffon_util::{ResultExt as _, collections::FxHashMap};
+use filedescriptor::Pipe;
 use http_client::Url;
 use smallvec::SmallVec;
 use wayland_backend::client::ObjectId;
@@ -1538,7 +1538,11 @@ impl WaylandConnection {
         }
     }
 
-    pub(crate) fn write_clipboard(&self, kind: chiffon::ClipboardKind, item: chiffon::ClipboardItem) {
+    pub(crate) fn write_clipboard(
+        &self,
+        kind: chiffon::ClipboardKind,
+        item: chiffon::ClipboardItem,
+    ) {
         match kind {
             chiffon::ClipboardKind::Standard => self.write_to_clipboard(item),
             chiffon::ClipboardKind::Primary => self.write_to_primary(item),

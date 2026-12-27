@@ -36,7 +36,9 @@ pub(crate) fn init(cx: &mut App) {
     let (sender, receiver) = async_channel::bounded(16);
     let connection = cx.background_spawn(async move {
         if let Err(error) = receive_patches(address, endpoint, build_id, process_id, sender).await {
-            log::error!("Chiffon hot reload disconnected: {error:#}. Restart dx serve to reconnect.");
+            log::error!(
+                "Chiffon hot reload disconnected: {error:#}. Restart dx serve to reconnect."
+            );
         }
     });
     let task = cx.spawn(async move |cx| {

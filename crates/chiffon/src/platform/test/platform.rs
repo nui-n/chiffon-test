@@ -9,8 +9,8 @@ use crate::{
     },
 };
 use anyhow::Result;
-use futures::channel::oneshot;
 use chiffon_util::collections::FxHashMap;
+use futures::channel::oneshot;
 use parking_lot::Mutex;
 #[cfg(target_os = "windows")]
 use smallvec::SmallVec;

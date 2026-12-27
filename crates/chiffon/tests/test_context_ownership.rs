@@ -1,8 +1,10 @@
 #![cfg(feature = "test-support")]
 
-use futures::{FutureExt as _, channel::oneshot};
-use chiffon::{AppAccessError, AppContext as _, Empty, TestAppContext, WindowContext as _, px, size};
+use chiffon::{
+    AppAccessError, AppContext as _, Empty, TestAppContext, WindowContext as _, px, size,
+};
 use chiffon_scheduler::TestRuntime;
+use futures::{FutureExt as _, channel::oneshot};
 use std::{
     cell::{Cell, RefCell},
     rc::{Rc, Weak},
@@ -114,7 +116,8 @@ fn scheduler_can_drive_an_independent_client_session(cx: &TestAppContext) {
 
 #[chiffon::test]
 fn renderer_creation_is_fallible_and_scoped_to_the_configured_app(cx: &TestAppContext) {
-    let factory: chiffon::HeadlessRendererFactory = Box::new(|| anyhow::bail!("renderer unavailable"));
+    let factory: chiffon::HeadlessRendererFactory =
+        Box::new(|| anyhow::bail!("renderer unavailable"));
     let peer = cx.new_app_builder().with_renderer_factory(factory).build();
     assert!(Arc::ptr_eq(cx.scheduler(), peer.scheduler()));
     let window_size = size(px(40.), px(20.));

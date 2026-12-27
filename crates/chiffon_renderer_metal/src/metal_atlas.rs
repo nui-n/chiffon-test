@@ -1,9 +1,9 @@
 use anyhow::{Context as _, Result, ensure};
-use etagere::AtlasAllocator;
 use chiffon::{
     AtlasBackend, AtlasInvalidationFlag, AtlasKey, AtlasState, AtlasTextureId, AtlasTextureKind,
     AtlasTextureList, AtlasTile, Bounds, DevicePixels, PlatformAtlas, Point, Size, TileId,
 };
+use etagere::AtlasAllocator;
 use objc2::{rc::Retained, runtime::ProtocolObject};
 use objc2_metal::{
     MTLDevice, MTLOrigin, MTLPixelFormat, MTLRegion, MTLResource, MTLSize, MTLStorageMode,

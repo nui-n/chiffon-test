@@ -8,7 +8,6 @@ use crate::{
 };
 use anyhow::Result;
 use block2::RcBlock;
-use dispatch2::DispatchQueue;
 use chiffon::{
     AnyWindowHandle, BackgroundExecutor, Bounds, Capslock, CursorStyle, DisplayId,
     ExternalDragPayload, ExternalPaths, FileDropEvent, ForegroundExecutor, FrameRequestSource,
@@ -19,15 +18,16 @@ use chiffon::{
     WindowBackgroundAppearance, WindowBounds, WindowKind, WindowParams, WindowVisibility, point,
     px, size,
 };
+use dispatch2::DispatchQueue;
 
+use chiffon_platform_apple::display_link::DisplayLinkFrames;
+use chiffon_util::ResultExt;
 use core_foundation::base::{CFRelease, CFTypeRef};
 use core_foundation_sys::base::CFEqual;
 use core_foundation_sys::number::{CFBooleanGetValue, CFBooleanRef};
 use core_graphics::display::CGDirectDisplayID;
 use ctor::ctor;
 use futures::channel::oneshot;
-use chiffon_platform_apple::display_link::DisplayLinkFrames;
-use chiffon_util::ResultExt;
 use objc2::{
     AnyThread, MainThreadMarker, Message, class, msg_send,
     rc::{Retained, autoreleasepool},
@@ -308,9 +308,11 @@ unsafe fn build_classes() {
             decl.register()
         };
         WINDOW_STATE_UNARCHIVER_CLASS = {
-            let mut decl =
-                ClassBuilder::new(c"ChiffonWindowStateKeyedUnarchiver", class!(NSKeyedUnarchiver))
-                    .unwrap();
+            let mut decl = ClassBuilder::new(
+                c"ChiffonWindowStateKeyedUnarchiver",
+                class!(NSKeyedUnarchiver),
+            )
+            .unwrap();
             decl.add_method(
                 sel!(_windowRestorationOptions),
                 window_state_unarchiver_restoration_options

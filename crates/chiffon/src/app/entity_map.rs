@@ -1,9 +1,9 @@
 use crate::{App, AppContext, GpuiBorrow, Window, WindowContext, seal::Sealed};
 use anyhow::{Context as _, Result};
-use derive_more::{Deref, DerefMut};
 #[cfg(any(test, chiffon_leak_detection))]
 use chiffon_util::collections::FxHashMap;
 use chiffon_util::collections::FxHashSet;
+use derive_more::{Deref, DerefMut};
 use parking_lot::{RwLock, RwLockUpgradableReadGuard};
 use slotmap::{KeyData, SecondaryMap, SlotMap};
 use std::{

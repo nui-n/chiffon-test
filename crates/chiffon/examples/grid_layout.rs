@@ -30,10 +30,13 @@ impl Render for HolyGrailExample {
                     .items_center()
             };
 
-            let header = block(chiffon::white()).child(format!("Header — {}", container_size.width));
+            let header =
+                block(chiffon::white()).child(format!("Header — {}", container_size.width));
             let table_of_contents = block(chiffon::red()).child("Table of contents");
             let content = block(chiffon::green()).child("Content");
-            let ad = block(chiffon::blue()).child("AD :(").text_color(chiffon::white());
+            let ad = block(chiffon::blue())
+                .child("AD :(")
+                .text_color(chiffon::white());
             let footer = block(chiffon::black())
                 .text_color(chiffon::white())
                 .child("Footer");

@@ -9,8 +9,8 @@ use crate::{
     platform::{TestPlatform, TestWindow},
 };
 use anyhow::{anyhow, bail};
-use futures::StreamExt;
 use chiffon_scheduler::{TestRuntime, TestScheduler};
+use futures::StreamExt;
 
 use std::{future::Future, rc::Rc, sync::Arc, time::Duration};
 

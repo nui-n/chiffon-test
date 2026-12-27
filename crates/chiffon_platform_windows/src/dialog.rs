@@ -9,13 +9,13 @@ use std::{
 };
 
 use anyhow::{Context as _, Result, anyhow};
+use chiffon::{ForegroundExecutor, PathPromptOptions, PromptButton, PromptLevel};
+use chiffon_util::ResultExt;
 use futures::{
     channel::oneshot,
     future::{Either, select},
     lock::Mutex,
 };
-use chiffon::{ForegroundExecutor, PathPromptOptions, PromptButton, PromptLevel};
-use chiffon_util::ResultExt;
 use windows::{
     Win32::{
         Foundation::*,

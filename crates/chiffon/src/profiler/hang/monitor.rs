@@ -1,8 +1,8 @@
 use std::sync::mpsc::{self, RecvTimeoutError};
 use std::time::Duration;
 
-use futures::channel::oneshot;
 use chiffon_scheduler::Instant;
+use futures::channel::oneshot;
 
 use super::{HangDetector, HangIncident};
 

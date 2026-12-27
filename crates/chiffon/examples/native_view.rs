@@ -19,12 +19,12 @@ mod example_support;
 
 #[cfg(target_os = "macos")]
 mod example {
-    use futures::{StreamExt as _, channel::mpsc};
     use chiffon::{
         App, Context, FocusHandle, KeyBinding, KeyDownEvent, MouseButton, MouseMoveEvent,
         NativeView, Pixels, Rgba, Task, TaskExt as _, Window, WindowOptions, actions, anchored,
         deferred, div, point, prelude::*, px, rgb,
     };
+    use futures::{StreamExt as _, channel::mpsc};
     use objc2::{
         class, msg_send,
         rc::{Allocated, Retained},

@@ -3,8 +3,8 @@ use crate::{
     Focusable, Global, Priority, Subscription, Task, WeakEntity, Window, WindowVisibility,
     app::Effect,
 };
-use futures::FutureExt;
 use chiffon_util::Deferred;
+use futures::FutureExt;
 use std::{
     any::{Any, TypeId},
     borrow::{Borrow, BorrowMut},

@@ -1,11 +1,11 @@
 //! Observe the edits delivered to a focused text client, not the keyboard
 //! events used to produce them. Ranges in this interface count UTF-16 units.
 use super::{open_window, press_keys};
-use futures::{StreamExt, channel::mpsc};
 use chiffon::{
     App, AsyncApp, Bounds, FocusHandle, InputHandler, Pixels, Point, UTF16Selection, Window,
     canvas, div, point, prelude::*, px,
 };
+use futures::{StreamExt, channel::mpsc};
 
 use std::{cell::RefCell, ops::Range, rc::Rc};
 
@@ -129,7 +129,10 @@ impl Render for TextField {
 
 async fn field(
     cx: &mut AsyncApp,
-) -> (chiffon::WindowHandle<TextField>, mpsc::UnboundedReceiver<Edit>) {
+) -> (
+    chiffon::WindowHandle<TextField>,
+    mpsc::UnboundedReceiver<Edit>,
+) {
     let (edits, received) = mpsc::unbounded();
     let handle = open_window(cx, point(px(40.), px(40.)), move |focus| TextField {
         focus,

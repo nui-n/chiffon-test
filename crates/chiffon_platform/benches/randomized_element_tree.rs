@@ -1726,8 +1726,10 @@ impl ScrollPane {
             self.direction = 1.0;
         }
         self.distance += self.direction * 12.0;
-        self.handle
-            .set_offset(chiffon::point(chiffon::px(0.0), chiffon::px(-self.distance)));
+        self.handle.set_offset(chiffon::point(
+            chiffon::px(0.0),
+            chiffon::px(-self.distance),
+        ));
         cx.notify();
     }
 
@@ -1742,7 +1744,11 @@ impl ScrollPane {
                     .text_color(chiffon::rgb(0x858585))
                     .child(format!("{index:5}")),
             )
-            .child(chiffon::div().text_color(chiffon::rgb(0xc586c0)).child("let "))
+            .child(
+                chiffon::div()
+                    .text_color(chiffon::rgb(0xc586c0))
+                    .child("let "),
+            )
             .child(
                 chiffon::div()
                     .text_color(chiffon::rgb(0x9cdcfe))
@@ -1843,7 +1849,11 @@ impl Render for ScrollRoot {
                     ),
             )
             .when(self.nested, |element| {
-                element.child(chiffon::div().h(chiffon::px(28.0)).child(self.status.clone()))
+                element.child(
+                    chiffon::div()
+                        .h(chiffon::px(28.0))
+                        .child(self.status.clone()),
+                )
             })
     }
 }

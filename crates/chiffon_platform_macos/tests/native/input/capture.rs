@@ -1,9 +1,9 @@
 use super::{driver, input_window, test};
-use futures::{StreamExt, channel::mpsc};
 use chiffon::{
     AsyncApp, HitboxBehavior, HitboxId, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent,
     Window, canvas, point, prelude::*, px,
 };
+use futures::{StreamExt, channel::mpsc};
 
 use std::{cell::Cell, rc::Rc};
 

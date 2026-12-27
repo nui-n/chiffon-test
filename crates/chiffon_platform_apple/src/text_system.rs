@@ -1,4 +1,14 @@
 use anyhow::anyhow;
+use chiffon::{
+    Bounds, ColorBitmapSupport, ColorGlyphSupport, ColrSupport, DevicePixels, FallbackFontClass,
+    Font, FontData, FontFaceInfo, FontFallbacks, FontFeatures, FontId, FontMetrics, FontRun,
+    FontStyle, FontWeight, GenericFontFamily, GlyphId, LineLayout, MissingGlyph, MissingGlyphSink,
+    Pixels, PlatformTextSystem, RenderGlyphParams, Result, SUBPIXEL_VARIANTS_X, ShapedGlyph,
+    ShapedGlyphs, ShapedRun, SharedString, Size, TextRenderingMode, point, px, size,
+    swap_rgba_pa_to_bgra,
+};
+use chiffon_util::collections::{FxHashMap, FxHashSet};
+use chiffon_util::font_data_cache::FontDataCache;
 use core_foundation::{
     array::{CFArray, CFArrayRef},
     attributed_string::CFMutableAttributedString,
@@ -35,16 +45,6 @@ use font_kit::{
     source::SystemSource,
     sources::mem::MemSource,
 };
-use chiffon::{
-    Bounds, ColorBitmapSupport, ColorGlyphSupport, ColrSupport, DevicePixels, FallbackFontClass,
-    Font, FontData, FontFaceInfo, FontFallbacks, FontFeatures, FontId, FontMetrics, FontRun,
-    FontStyle, FontWeight, GenericFontFamily, GlyphId, LineLayout, MissingGlyph, MissingGlyphSink,
-    Pixels, PlatformTextSystem, RenderGlyphParams, Result, SUBPIXEL_VARIANTS_X, ShapedGlyph,
-    ShapedGlyphs, ShapedRun, SharedString, Size, TextRenderingMode, point, px, size,
-    swap_rgba_pa_to_bgra,
-};
-use chiffon_util::collections::{FxHashMap, FxHashSet};
-use chiffon_util::font_data_cache::FontDataCache;
 use objc2_core_text::{CTParagraphStyle, CTParagraphStyleSetting, CTParagraphStyleSpecifier};
 use parking_lot::{RwLock, RwLockUpgradableReadGuard};
 use pathfinder_geometry::{rect::RectF, vector::Vector2F};
@@ -1139,12 +1139,12 @@ mod lenient_font_attributes {
 mod tests {
     use super::MAX_SIZED_FONTS;
     use crate::AppleTextSystem;
-    use core_foundation::base::TCFType;
-    use core_text::font::CTFontNameSpecifier;
     use chiffon::{
         DevicePixels, FontFallbacks, FontRun, FontWeight, PlatformTextSystem, RenderGlyphParams,
         font, point, px,
     };
+    use core_foundation::base::TCFType;
+    use core_text::font::CTFontNameSpecifier;
     use std::{borrow::Cow, sync::Arc};
 
     #[test]

@@ -741,7 +741,10 @@ impl IosWindowState {
 
     /// Notify the window when its UIKit scene becomes active or inactive.
     pub(super) fn notify_active_status_change(&self, is_active: bool) {
-        log::info!("Chiffon iOS: Window active status changed to: {}", is_active);
+        log::info!(
+            "Chiffon iOS: Window active status changed to: {}",
+            is_active
+        );
 
         // Hover follows activation. Update it first so activation observers see both change.
         self.hover_status_callback

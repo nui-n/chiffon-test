@@ -3,7 +3,9 @@
 #[path = "example_support/fonts.rs"]
 mod example_support;
 
-use chiffon::{App, Bounds, Context, Window, WindowBounds, WindowOptions, div, prelude::*, px, size};
+use chiffon::{
+    App, Bounds, Context, Window, WindowBounds, WindowOptions, div, prelude::*, px, size,
+};
 use chiffon_platform::application;
 
 struct Scrollable {}

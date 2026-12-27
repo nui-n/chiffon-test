@@ -5,12 +5,12 @@ use chiffon_util::collections::FxHashMap;
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use futures::StreamExt as _;
-use futures::channel::mpsc;
 use chiffon::{
     BackgroundExecutor, ForegroundExecutor, SharedString, SystemNotification,
     SystemNotificationResponse, Task,
 };
+use futures::StreamExt as _;
+use futures::channel::mpsc;
 
 /// The XDG action key invoked when the user activates the notification body
 /// rather than a specific action button.
@@ -179,8 +179,14 @@ mod tests {
     #[test]
     fn caller_action_ids_do_not_collide_with_transport_action_ids() {
         let action_ids = FxHashMap::from_iter([
-            ("chiffon-action-0".to_string(), SharedString::from("default")),
-            ("chiffon-action-1".to_string(), SharedString::from("__closed")),
+            (
+                "chiffon-action-0".to_string(),
+                SharedString::from("default"),
+            ),
+            (
+                "chiffon-action-1".to_string(),
+                SharedString::from("__closed"),
+            ),
         ]);
 
         assert_eq!(response_action_id(DEFAULT_ACTION, &action_ids), Some(None));

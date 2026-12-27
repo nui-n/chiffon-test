@@ -1,10 +1,10 @@
 use anyhow::{Context as _, Result};
-use etagere::{AtlasAllocator, size2};
 use chiffon::{
     AtlasBackend, AtlasInvalidationFlag, AtlasKey, AtlasState, AtlasTextureId, AtlasTextureKind,
     AtlasTextureList, AtlasTile, Bounds, DevicePixels, PlatformAtlas, Point, Size, TileId,
 };
 use chiffon_util::collections::FxHashMap;
+use etagere::{AtlasAllocator, size2};
 #[cfg(not(target_family = "wasm"))]
 use parking_lot::Mutex;
 use std::{borrow::Cow, cell::RefCell, ops, sync::Arc};

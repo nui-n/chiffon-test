@@ -1,11 +1,11 @@
 use super::{inspect_window_on, with_custom_title_bar};
 use crate::{WindowsPlatform, system_settings::WheelScrollAmount};
-use futures::{FutureExt, StreamExt, channel::mpsc};
 use chiffon::{
     App, Bounds, DispatchEventResult, InputHandler, MouseButton, Pixels, PlatformInput,
     PlatformInputHandler, Point, ScrollDelta, ScrollSource, UTF16Selection, Window, WindowBounds,
     point, px,
 };
+use futures::{FutureExt, StreamExt, channel::mpsc};
 use std::{
     cell::{Cell, RefCell},
     ops::Range,

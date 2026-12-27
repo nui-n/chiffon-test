@@ -1,6 +1,6 @@
 use crate::desktop::window_options;
-use futures::channel::oneshot;
 use chiffon::{AppContext, AsyncApp, EmptyView, Render, Window, WindowHandle, WindowOptions};
+use futures::channel::oneshot;
 
 pub(crate) async fn open_window(cx: &mut AsyncApp) -> WindowHandle<EmptyView> {
     open_with_options(window_options(), cx).await

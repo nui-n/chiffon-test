@@ -1,9 +1,9 @@
 use crate::input::ime::{Edit, field};
 use crate::test;
 use block2::RcBlock;
-use futures::{StreamExt, channel::mpsc};
 use chiffon::{AppContext, WindowBounds, WindowOptions, WindowVisibility};
 use chiffon::{AsyncApp, EmptyView, Window, WindowHandle};
+use futures::{StreamExt, channel::mpsc};
 use objc2::{MainThreadMarker, class, msg_send, rc::Retained};
 use objc2_app_kit::{NSApplication, NSCursor, NSView};
 use objc2_foundation::{NSNotification, NSNotificationCenter, NSNotificationName};

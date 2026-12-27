@@ -3,11 +3,11 @@ use crate::{
     test,
     transition::{change_bounds, open_managed_window, open_window, open_with_options},
 };
-use futures::channel::oneshot;
 use chiffon::{
     AppContext, AsyncApp, Bounds, EmptyView, Pixels, Size, TitlebarOptions, Window, WindowBounds,
     WindowHandle, WindowOptions, point, px, size,
 };
+use futures::channel::oneshot;
 
 #[test]
 async fn explicit_size_applies_to_the_initial_frame(cx: &mut AsyncApp) {

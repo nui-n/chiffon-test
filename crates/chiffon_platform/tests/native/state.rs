@@ -115,8 +115,8 @@ mod minimization {
         AsyncApp, Completion, EmptyView, WindowHandle, maximize, open_managed_window, test,
     };
     use crate::transition::wait_for_visibility;
-    use futures::channel::oneshot;
     use chiffon::WindowVisibility;
+    use futures::channel::oneshot;
     async fn minimize(handle: WindowHandle<EmptyView>, cx: &mut AsyncApp) {
         handle
             .update(cx, |_, window, _| window.minimize_window())

@@ -11,9 +11,9 @@ use std::{
 };
 
 use anyhow::{Context as _, Result, anyhow};
+use chiffon_util::{ResultExt, get_powershell, new_std_command};
 use futures::StreamExt as _;
 use futures::channel::{mpsc, oneshot::Receiver};
-use chiffon_util::{ResultExt, get_powershell, new_std_command};
 use itertools::Itertools;
 use parking_lot::Mutex;
 use smallvec::SmallVec;

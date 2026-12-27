@@ -17,8 +17,9 @@ pub(crate) fn bench(args: TokenStream, function: TokenStream) -> TokenStream {
         let parser = syn::meta::parser(|meta| {
             if meta.path.is_ident("seed") || meta.path.is_ident("seeds") {
                 if explicit_seeds.is_some() {
-                    return Err(meta
-                        .error("#[chiffon::bench] accepts one of `seed = N` or `seeds(...)`, once"));
+                    return Err(meta.error(
+                        "#[chiffon::bench] accepts one of `seed = N` or `seeds(...)`, once",
+                    ));
                 }
                 let seeds = if meta.path.is_ident("seed") {
                     vec![meta.value()?.parse::<LitInt>()?]
@@ -40,7 +41,9 @@ pub(crate) fn bench(args: TokenStream, function: TokenStream) -> TokenStream {
                 let value: LitInt = meta.value()?.parse()?;
                 let value = value.base10_parse::<u64>()?;
                 if value == 0 {
-                    return Err(meta.error("#[chiffon::bench] `iterations` must be greater than zero"));
+                    return Err(
+                        meta.error("#[chiffon::bench] `iterations` must be greater than zero")
+                    );
                 }
                 iterations = Some(value);
                 Ok(())

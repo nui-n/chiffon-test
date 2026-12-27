@@ -7,8 +7,8 @@ use std::{
 };
 
 use calloop::ping::Ping;
-use futures::channel::oneshot::Receiver;
 use chiffon_util::collections::FxHashMap;
+use futures::channel::oneshot::Receiver;
 
 use raw_window_handle as rwh;
 use wayland_backend::client::ObjectId;

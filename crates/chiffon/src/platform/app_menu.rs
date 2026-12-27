@@ -326,7 +326,11 @@ mod tests {
 
         struct Panes([FocusHandle; 2]);
         impl Render for Panes {
-            fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl chiffon::IntoElement {
+            fn render(
+                &mut self,
+                _: &mut Window,
+                _: &mut Context<Self>,
+            ) -> impl chiffon::IntoElement {
                 div()
                     .key_context("Root")
                     .child(div().key_context("Left").track_focus(&self.0[0]))

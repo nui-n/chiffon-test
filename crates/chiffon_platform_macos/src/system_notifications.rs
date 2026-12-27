@@ -14,12 +14,12 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use block2::RcBlock;
-use futures::StreamExt as _;
-use futures::channel::{mpsc, oneshot};
 use chiffon::{
     ForegroundExecutor, SharedString, SystemNotification, SystemNotificationAction,
     SystemNotificationResponse, Task,
 };
+use futures::StreamExt as _;
+use futures::channel::{mpsc, oneshot};
 use objc2::rc::{Retained, autoreleasepool};
 use objc2::runtime::{Bool, ProtocolObject};
 use objc2::{AnyThread, DefinedClass, define_class, msg_send};
@@ -373,7 +373,9 @@ mod tests {
     }
 
     #[chiffon::test]
-    async fn test_notification_commands_do_not_wait_for_the_service(cx: &mut chiffon::TestAppContext) {
+    async fn test_notification_commands_do_not_wait_for_the_service(
+        cx: &mut chiffon::TestAppContext,
+    ) {
         let (sender, mut receiver) = mpsc::unbounded();
         let mut state = SystemNotificationState {
             initialized: true,

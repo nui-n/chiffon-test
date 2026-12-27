@@ -431,7 +431,10 @@ mod tests {
             pasteboard.0.text_hash_type.to_string(),
             "dev.chiffon.text-hash"
         );
-        assert_eq!(pasteboard.0.metadata_type.to_string(), "dev.chiffon.metadata");
+        assert_eq!(
+            pasteboard.0.metadata_type.to_string(),
+            "dev.chiffon.metadata"
+        );
 
         let item = ClipboardItem {
             entries: vec![ClipboardEntry::String(

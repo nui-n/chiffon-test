@@ -5,13 +5,6 @@ use crate::{
 };
 use anyhow::{Context as _, anyhow};
 use block2::RcBlock;
-use core_foundation::{
-    runloop::{CFRunLoopGetMain, CFRunLoopRun, CFRunLoopStop},
-    string::CFStringRef,
-};
-use ctor::ctor;
-use dispatch2::DispatchQueue;
-use futures::channel::oneshot;
 use chiffon::{
     Action, ActivationPolicy, ActivityGuard, AnyWindowHandle, ClipboardImagePreferences,
     ClipboardItem, ClipboardKind, CursorStyle, ForegroundExecutor, GraphicalEnvironment,
@@ -25,6 +18,13 @@ use chiffon_platform_apple::{
     process_info::{self, ProcessInfoObserver},
 };
 use chiffon_util::{ResultExt, new_std_command};
+use core_foundation::{
+    runloop::{CFRunLoopGetMain, CFRunLoopRun, CFRunLoopStop},
+    string::CFStringRef,
+};
+use ctor::ctor;
+use dispatch2::DispatchQueue;
+use futures::channel::oneshot;
 use objc2::{
     Encode, MainThreadMarker, MainThreadOnly, class, msg_send,
     rc::{Retained, autoreleasepool},

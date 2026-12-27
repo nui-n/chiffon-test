@@ -8,7 +8,8 @@ use chiffon::{ImageFrame, RenderImage};
 use image::{ImageBuffer, Rgba, RgbaImage};
 
 /// A monochrome icon drawn with strokes.
-pub(crate) const ARROW_SVG: &[u8] = include_bytes!("../../../chiffon/examples/image/arrow_circle.svg");
+pub(crate) const ARROW_SVG: &[u8] =
+    include_bytes!("../../../chiffon/examples/image/arrow_circle.svg");
 /// A multi-colored SVG.
 pub(crate) const COLOR_SVG: &[u8] = include_bytes!("../../../chiffon/examples/image/color.svg");
 /// The bottom-right pair draws U+2502 by fallback and by explicit font selection.

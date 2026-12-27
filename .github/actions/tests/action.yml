@@ -4,6 +4,10 @@ description: Run tests with nextest
 runs:
   using: composite
   steps:
+    - name: Download the CJK font
+      shell: bash
+      run: bash crates/gpui_visual_tests/fonts/fetch-cjk-font.sh
+
     - name: Install nextest
       uses: ./.github/actions/install-tool
       with:

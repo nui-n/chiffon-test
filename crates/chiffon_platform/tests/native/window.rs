@@ -5,11 +5,11 @@ use crate::{
     test,
     transition::{open_window, open_with_options},
 };
-use futures::channel::oneshot;
 use chiffon::{
     AnyWindowHandle, AppContext, AsyncApp, Context, Empty, IntoElement, Render, TitlebarOptions,
     Window, WindowOptions, px, size,
 };
+use futures::channel::oneshot;
 
 #[test]
 async fn window_title_round_trip(cx: &mut AsyncApp) {

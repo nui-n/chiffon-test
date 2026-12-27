@@ -1,9 +1,9 @@
 use crate::events::EventListenerHandle;
-use futures::task::AtomicWaker;
 use chiffon::{
     PlatformDispatcher, Priority, PriorityQueueReceiver, PriorityQueueSender, RunnableVariant,
     ThreadPriority,
 };
+use futures::task::AtomicWaker;
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::future::poll_fn;

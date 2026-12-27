@@ -122,7 +122,9 @@ impl Render for AnchorDemo {
                                             .rounded_lg()
                                             .border_color(chiffon::black())
                                             .hover(|style| {
-                                                style.bg(chiffon::black()).text_color(chiffon::white())
+                                                style
+                                                    .bg(chiffon::black())
+                                                    .text_color(chiffon::white())
                                             })
                                             .on_hover(cx.listener(
                                                 move |this, hovered, _window, cx| {

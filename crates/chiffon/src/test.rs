@@ -35,8 +35,8 @@ pub use executor::TestForegroundExecutorExt;
 pub(crate) use executor::wait_for;
 
 use crate::{Entity, Subscription, TestAppContext, calculate_seeds};
-use futures::StreamExt as _;
 use chiffon_scheduler::{TestRuntime, TestSchedulerConfig};
+use futures::StreamExt as _;
 use proptest::prelude::{Just, Strategy, any};
 use std::{
     panic::{self, RefUnwindSafe, UnwindSafe},

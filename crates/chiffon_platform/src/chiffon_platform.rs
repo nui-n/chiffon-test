@@ -45,7 +45,9 @@ pub fn linux(allowed_modes: chiffon::WindowingModes) -> chiffon::Application {
 }
 
 #[cfg(target_family = "wasm")]
-pub fn application_with_web_backend(backend_preference: WebBackendPreference) -> chiffon::Application {
+pub fn application_with_web_backend(
+    backend_preference: WebBackendPreference,
+) -> chiffon::Application {
     let platform = Rc::new(chiffon_platform_web::WebPlatform::new_with_backend(
         true,
         backend_preference,
@@ -144,8 +146,8 @@ pub fn current_text_system() -> std::sync::Arc<dyn chiffon::PlatformTextSystem> 
 
 /// Returns a new [`HeadlessRenderer`] for the current platform, if available.
 #[cfg(feature = "headless-renderer")]
-pub fn current_headless_renderer() -> anyhow::Result<Option<Box<dyn chiffon::PlatformHeadlessRenderer>>>
-{
+pub fn current_headless_renderer()
+-> anyhow::Result<Option<Box<dyn chiffon::PlatformHeadlessRenderer>>> {
     cfg_select! {
         target_os = "macos" => Ok(Some(Box::new(
             chiffon_platform_macos::metal_renderer::MetalHeadlessRenderer::new()?,

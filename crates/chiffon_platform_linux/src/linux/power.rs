@@ -3,8 +3,8 @@ use ashpd::zbus::{
     fdo::PropertiesProxy,
     proxy::{Builder, CacheProperties},
 };
-use futures::{StreamExt as _, stream};
 use chiffon::PowerMode;
+use futures::{StreamExt as _, stream};
 
 // The UPower namespace replaced net.hadess in v0.20; prefer it while retaining
 // compatibility with older daemons.

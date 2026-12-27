@@ -1062,8 +1062,8 @@ impl PlatformInput {
 mod test {
 
     use crate::{
-        self as chiffon, Context, FocusHandle, InteractiveElement, IntoElement, KeyBinding, Keystroke,
-        Modifiers, ParentElement, Render, TestAppContext, Window, div,
+        self as chiffon, Context, FocusHandle, InteractiveElement, IntoElement, KeyBinding,
+        Keystroke, Modifiers, ParentElement, Render, TestAppContext, Window, div,
     };
 
     struct TestView {

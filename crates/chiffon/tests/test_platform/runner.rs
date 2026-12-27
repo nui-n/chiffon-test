@@ -1,5 +1,5 @@
-use futures::{FutureExt as _, future::LocalBoxFuture};
 use chiffon::{AsyncApp, TestAppContext};
+use futures::{FutureExt as _, future::LocalBoxFuture};
 use libtest_mimic::{Arguments, Completion, Trial};
 
 /// Simulated windows always have a frame to deliver after presenting, so a case

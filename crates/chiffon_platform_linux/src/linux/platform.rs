@@ -19,8 +19,8 @@ use ashpd::desktop::{
     inhibit::{InhibitFlags, InhibitOptions, InhibitProxy},
 };
 use calloop::{EventLoop, LoopHandle, LoopSignal, channel::Sender};
-use futures::channel::oneshot;
 use chiffon_util::{ResultExt as _, new_std_command};
+use futures::channel::oneshot;
 #[cfg(any(feature = "wayland", feature = "x11"))]
 use xkbcommon::xkb::{self, Keycode, Keysym, State};
 
@@ -1891,8 +1891,8 @@ mod tests {
     mod idle_sleep_prevention {
         use super::super::await_idle_sleep_prevention;
         use anyhow::{Result, anyhow};
-        use futures::channel::oneshot;
         use chiffon::{ActivityGuard, TestAppContext};
+        use futures::channel::oneshot;
         use std::{
             sync::{
                 Arc,

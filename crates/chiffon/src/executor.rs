@@ -1,10 +1,10 @@
 use crate::{App, PlatformDispatcher, platform_scheduler::PlatformScheduler};
-use futures::{FutureExt as _, future::LocalBoxFuture};
 use chiffon_scheduler::{
     DedicatedBuilder, DedicatedExecutor, Instant, LocalExecutor as SchedulerLocalExecutor,
     Priority, Scheduler, SystemTime, Task, ThreadPriority, Timer,
 };
 use chiffon_util::{TryFutureExt, TryFutureExtBacktrace};
+use futures::{FutureExt as _, future::LocalBoxFuture};
 use std::{fmt, future::Future, sync::Arc, time::Duration};
 
 /// A pointer to the executor that is currently running,

@@ -4,12 +4,12 @@ use calloop::{
     LoopHandle, RegistrationToken,
     generic::{FdWrapper, Generic},
 };
-use core::str;
 use chiffon::{Capslock, ClipboardKind, GraphicalEnvironment};
 use chiffon_util::{
     ResultExt as _,
     collections::{FxHashMap, FxHashSet},
 };
+use core::str;
 use http_client::Url;
 use log::Level;
 use smallvec::SmallVec;

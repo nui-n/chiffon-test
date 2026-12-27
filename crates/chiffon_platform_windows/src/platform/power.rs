@@ -1,7 +1,7 @@
 use std::{ffi::c_void, mem, ptr};
 
-use futures::channel::mpsc;
 use chiffon::PowerMode;
+use futures::channel::mpsc;
 use windows::{
     Win32::{
         Foundation::HMODULE,

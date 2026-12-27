@@ -1,6 +1,6 @@
 use anyhow::{Context as _, anyhow};
-use futures::{AsyncRead, AsyncReadExt as _, FutureExt as _, TryStreamExt as _, channel::oneshot};
 use chiffon::SendForegroundExecutor;
+use futures::{AsyncRead, AsyncReadExt as _, FutureExt as _, TryStreamExt as _, channel::oneshot};
 use http_client::{AsyncBody, HttpClient, RedirectPolicy, RequestTimeout};
 use std::{
     io,

@@ -8,7 +8,6 @@ use crate::keyboard::WebKeyboardLayout;
 use crate::text_system::WebTextSystem;
 use crate::window::WebWindow;
 use anyhow::Result;
-use futures::channel::oneshot;
 use chiffon::{
     ActivityGuard, AnyWindowHandle, ClipboardEntry, ClipboardImagePreferences, ClipboardItem,
     ClipboardKind, ClipboardReadError, ClipboardString, CursorStyle, ForegroundExecutor,
@@ -17,6 +16,7 @@ use chiffon::{
     WindowAppearance, WindowKind, WindowParams, popup::PopupNotSupportedError,
 };
 use chiffon_renderer_wgpu::{PreparedWebGraphics, WebBackendPreference, WgpuContext, wgpu};
+use futures::channel::oneshot;
 use std::{
     cell::{Cell, RefCell},
     path::{Path, PathBuf},

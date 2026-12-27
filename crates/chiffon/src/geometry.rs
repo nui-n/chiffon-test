@@ -3,9 +3,9 @@
 //! between them.
 
 use anyhow::{Context as _, anyhow};
+use chiffon_util::canonical_float_bits;
 use core::fmt::Debug;
 use derive_more::{Add, AddAssign, Div, DivAssign, Mul, Neg, Sub, SubAssign};
-use chiffon_util::canonical_float_bits;
 use refineable::Refineable;
 use schemars::{JsonSchema, json_schema};
 use serde::{Deserialize, Deserializer, Serialize, Serializer, de};

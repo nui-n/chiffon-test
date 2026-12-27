@@ -2,13 +2,13 @@ use std::{borrow::Cow, hint::black_box, rc::Rc, time::Duration};
 
 use anyhow::{Context as _, Result};
 use bench_metrics::MetricReport;
-use criterion::{BatchSize, BenchmarkId, Criterion, Throughput};
 use chiffon::{
     AtlasKey, AtlasTextureId, AtlasTextureKind, AtlasTile, BenchMeasurement, Bounds, ContentMask,
     Corners, DevicePixels, Hsla, ImageId, MonochromeSprite, PaddedBool32, PlatformAtlas,
     PlatformHeadlessRenderer, Point, PolychromeSprite, RenderImageParams, RenderSvgParams,
     ScaledPixels, Scene, SharedString, Size, TransformationMatrix, size,
 };
+use criterion::{BatchSize, BenchmarkId, Criterion, Throughput};
 
 struct Entry {
     key: AtlasKey,
@@ -73,7 +73,8 @@ fn atlas_upload(criterion: &mut Criterion<BenchMeasurement>) {
 
 impl Fixture {
     fn new(kind: AtlasTextureKind, dimensions: Size<DevicePixels>, count: usize) -> Result<Self> {
-        let renderer = chiffon_platform::current_headless_renderer()?.context("Metal unavailable")?;
+        let renderer =
+            chiffon_platform::current_headless_renderer()?.context("Metal unavailable")?;
         let atlas = renderer.sprite_atlas();
         Ok(Self {
             renderer,

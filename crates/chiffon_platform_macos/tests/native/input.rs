@@ -1,10 +1,10 @@
 //! Deliver events through the native backend, not Chiffon's simulated input path.
 use crate::{desktop::window_options, driver, test};
-use futures::{StreamExt, channel::mpsc};
 use chiffon::{
     AsyncApp, FocusHandle, MouseButton, Pixels, Point, ScrollDelta, ScrollSource, Window,
     WindowHandle, div, point, prelude::*, px,
 };
+use futures::{StreamExt, channel::mpsc};
 
 mod capture;
 pub(crate) mod ime;

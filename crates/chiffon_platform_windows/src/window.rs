@@ -18,8 +18,8 @@ use std::{
 };
 
 use anyhow::{Context as _, Result};
-use futures::channel::oneshot::Receiver;
 use chiffon_util::ResultExt;
+use futures::channel::oneshot::Receiver;
 use raw_window_handle as rwh;
 use smallvec::SmallVec;
 use windows::{
@@ -5031,7 +5031,9 @@ mod tests {
         );
     }
 
-    fn check_reopen(state: fn(Bounds<chiffon::Pixels>) -> chiffon::WindowBounds) -> anyhow::Result<()> {
+    fn check_reopen(
+        state: fn(Bounds<chiffon::Pixels>) -> chiffon::WindowBounds,
+    ) -> anyhow::Result<()> {
         use chiffon::{TitlebarOptions, WindowBounds};
 
         for titlebar in [None, Some(TitlebarOptions::default())] {
@@ -5196,7 +5198,11 @@ mod tests {
     fn inspect_window<T: 'static>(
         window_bounds: impl FnOnce(Bounds<chiffon::Pixels>) -> chiffon::WindowBounds + 'static,
         titlebar: Option<chiffon::TitlebarOptions>,
-        inspect: impl AsyncFnOnce(&mut chiffon::AsyncWindowContext, super::HWND, Bounds<chiffon::Pixels>) -> T
+        inspect: impl AsyncFnOnce(
+            &mut chiffon::AsyncWindowContext,
+            super::HWND,
+            Bounds<chiffon::Pixels>,
+        ) -> T
         + 'static,
     ) -> anyhow::Result<T> {
         let platform = std::rc::Rc::new(crate::WindowsPlatform::for_window_tests()?);
@@ -5207,7 +5213,11 @@ mod tests {
         platform: std::rc::Rc<crate::WindowsPlatform>,
         window_bounds: impl FnOnce(Bounds<chiffon::Pixels>) -> chiffon::WindowBounds + 'static,
         titlebar: Option<chiffon::TitlebarOptions>,
-        inspect: impl AsyncFnOnce(&mut chiffon::AsyncWindowContext, super::HWND, Bounds<chiffon::Pixels>) -> T
+        inspect: impl AsyncFnOnce(
+            &mut chiffon::AsyncWindowContext,
+            super::HWND,
+            Bounds<chiffon::Pixels>,
+        ) -> T
         + 'static,
     ) -> anyhow::Result<T> {
         use chiffon::{AppContext, Application, Empty, WindowOptions};

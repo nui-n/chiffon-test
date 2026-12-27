@@ -1,6 +1,6 @@
 use block2::RcBlock;
-use futures::{StreamExt, channel::mpsc};
 use chiffon::{ForegroundExecutor, PowerMode, Task, ThermalState};
+use futures::{StreamExt, channel::mpsc};
 use objc2::{rc::Retained, runtime::ProtocolObject};
 use objc2_foundation::{
     NSNotification, NSNotificationCenter, NSNotificationName, NSObjectProtocol, NSProcessInfo,

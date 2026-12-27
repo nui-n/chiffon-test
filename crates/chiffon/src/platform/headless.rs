@@ -11,8 +11,8 @@ use crate::{
     RequestFrameOptions, Scene, Size, WindowAppearance, WindowBackgroundAppearance, WindowBounds,
     WindowParams, WindowVisibility,
 };
-use futures::channel::oneshot;
 use chiffon_scheduler::Instant;
+use futures::channel::oneshot;
 use raw_window_handle::{DisplayHandle, HandleError, HasDisplayHandle, HasWindowHandle};
 use std::{
     cell::RefCell,

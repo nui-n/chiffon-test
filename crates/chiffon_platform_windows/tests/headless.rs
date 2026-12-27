@@ -3,7 +3,9 @@
 use std::{cell::RefCell, rc::Rc};
 
 use anyhow::Context as _;
-use chiffon::{AppContext, Application, Empty, GraphicalEnvironment, WindowOptions, WindowingRequest};
+use chiffon::{
+    AppContext, Application, Empty, GraphicalEnvironment, WindowOptions, WindowingRequest,
+};
 use chiffon_platform_windows::WindowsPlatform;
 use windows::Win32::UI::WindowsAndMessaging::PostQuitMessage;
 

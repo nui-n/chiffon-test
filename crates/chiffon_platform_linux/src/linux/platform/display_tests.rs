@@ -1,14 +1,14 @@
 //! Only run by linux-window-tests.sh on a private Xvfb or Sway display.
 use super::{LinuxPlatform, display_mode_tests::run_app};
 use async_process::Command;
-use futures::{
-    FutureExt, StreamExt,
-    channel::{mpsc, oneshot},
-};
 use chiffon::{
     AsyncApp, ClipboardItem, ClipboardKind, FocusHandle, Image, ImageFormat, MouseButton, Pixels,
     Point, ScrollDelta, ScrollSource, Window, WindowHandle, WindowOptions, WindowVisibility,
     WindowingModes, div, point, prelude::*, px,
+};
+use futures::{
+    FutureExt, StreamExt,
+    channel::{mpsc, oneshot},
 };
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use std::{cell::Cell, rc::Rc, time::Duration};
@@ -37,7 +37,10 @@ async fn exercise_display(cx: &mut AsyncApp) {
         "Wayland" => "WAYLAND_DISPLAY",
         other => panic!("unexpected compositor {other}"),
     };
-    assert_eq!(std::env::var("CHIFFON_TEST_COMPOSITOR").unwrap(), compositor);
+    assert_eq!(
+        std::env::var("CHIFFON_TEST_COMPOSITOR").unwrap(),
+        compositor
+    );
     assert_eq!(
         std::env::var("CHIFFON_TEST_ISOLATED_DISPLAY").unwrap(),
         std::env::var(display).unwrap()
@@ -105,7 +108,8 @@ fn check_input_region(handle: WindowHandle<Probe>, cx: &mut AsyncApp) {
     let original = input();
     handle
         .update(cx, |_, window, _| {
-            let rect = chiffon::Bounds::new(point(px(12.), px(8.)), chiffon::size(px(80.), px(40.)));
+            let rect =
+                chiffon::Bounds::new(point(px(12.), px(8.)), chiffon::size(px(80.), px(40.)));
             window.set_input_region(Some(&[rect]));
             let device = rect.to_device_pixels(window.scale_factor());
             assert_eq!(
@@ -193,13 +197,15 @@ impl Render for Probe {
                     .unbounded_send(Event::Up(event.keystroke.key.clone()));
             }))
             .child(drag_target(self.events.clone()))
-            .on_scroll(cx.listener(|this, event: &chiffon::ScrollEvent, window, _| {
-                let at = device_point(event.position, window.scale_factor());
-                let _ = this.events.unbounded_send(match event.delta {
-                    ScrollDelta::Lines(lines) => Event::Scroll(at, event.source, lines),
-                    ScrollDelta::Pixels(_) | ScrollDelta::Pages(_) => Event::PreciseScroll,
-                });
-            }))
+            .on_scroll(
+                cx.listener(|this, event: &chiffon::ScrollEvent, window, _| {
+                    let at = device_point(event.position, window.scale_factor());
+                    let _ = this.events.unbounded_send(match event.delta {
+                        ScrollDelta::Lines(lines) => Event::Scroll(at, event.source, lines),
+                        ScrollDelta::Pixels(_) | ScrollDelta::Pages(_) => Event::PreciseScroll,
+                    });
+                }),
+            )
     }
 }
 

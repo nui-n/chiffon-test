@@ -92,9 +92,9 @@ use anyhow::Context as _;
 use anyhow::Result;
 #[cfg(any(target_os = "linux", target_os = "freebsd", target_os = "illumos"))]
 use anyhow::bail;
-use futures::channel::oneshot;
 use chiffon_scheduler::{Instant, Runnable, RunnableMeta};
 use chiffon_util::collections::FxHashMap;
+use futures::channel::oneshot;
 use raw_window_handle::{HasDisplayHandle, HasWindowHandle};
 use schemars::JsonSchema;
 use seahash::SeaHasher;

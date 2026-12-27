@@ -23,8 +23,9 @@ use crate::keyboard::{current_capslock, current_modifiers, parse_normal_key};
 #[cfg(feature = "d3d11")]
 use crate::messages::WM_CHIFFON_GPU_DEVICE_LOST;
 use crate::messages::{
-    WM_CHIFFON_FORCE_UPDATE_WINDOW, WM_CHIFFON_KEYBOARD_LAYOUT_CHANGED, WM_CHIFFON_PRESENTABILITY_CHANGED,
-    WM_CHIFFON_SHOW_WINDOW_MENU, WM_CHIFFON_START_EXTERNAL_DRAG, WM_CHIFFON_START_WINDOW_DRAG,
+    WM_CHIFFON_FORCE_UPDATE_WINDOW, WM_CHIFFON_KEYBOARD_LAYOUT_CHANGED,
+    WM_CHIFFON_PRESENTABILITY_CHANGED, WM_CHIFFON_SHOW_WINDOW_MENU, WM_CHIFFON_START_EXTERNAL_DRAG,
+    WM_CHIFFON_START_WINDOW_DRAG,
 };
 use crate::system_settings::WheelScrollAmount;
 use crate::util::{HiLoWord, logical_point};
@@ -167,7 +168,9 @@ impl WindowsWindowInner {
             WM_CHIFFON_FORCE_UPDATE_WINDOW
             | WM_CHIFFON_SHOW_WINDOW_MENU
             | WM_CHIFFON_START_WINDOW_DRAG
-            | WM_CHIFFON_START_EXTERNAL_DRAG => self.handle_chiffon_events(handle, msg, wparam, lparam),
+            | WM_CHIFFON_START_EXTERNAL_DRAG => {
+                self.handle_chiffon_events(handle, msg, wparam, lparam)
+            }
             #[cfg(feature = "d3d11")]
             WM_CHIFFON_GPU_DEVICE_LOST => self.handle_chiffon_events(handle, msg, wparam, lparam),
             _ => None,

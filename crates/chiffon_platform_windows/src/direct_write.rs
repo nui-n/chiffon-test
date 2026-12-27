@@ -8,7 +8,9 @@ use std::{
 };
 
 use anyhow::{Context, Result};
-use chiffon_util::{ResultExt, collections::FxHashMap, defer, font_data_cache::FontDataCache, maybe};
+use chiffon_util::{
+    ResultExt, collections::FxHashMap, defer, font_data_cache::FontDataCache, maybe,
+};
 use parking_lot::{RwLock, RwLockUpgradableReadGuard};
 use smallvec::SmallVec;
 use windows::{

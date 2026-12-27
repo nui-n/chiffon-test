@@ -93,7 +93,11 @@ impl TestBackgroundExecutorExt for BackgroundExecutor {
 
     fn allow_parking(&self) {
         scheduler(self).allow_parking();
-        if std::env::var("CHIFFON_RUN_UNTIL_PARKED_LOG").ok().as_deref() == Some("1") {
+        if std::env::var("CHIFFON_RUN_UNTIL_PARKED_LOG")
+            .ok()
+            .as_deref()
+            == Some("1")
+        {
             log::warn!("[chiffon::executor] allow_parking: enabled");
         }
     }

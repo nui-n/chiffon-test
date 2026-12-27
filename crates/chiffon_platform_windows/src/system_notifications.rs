@@ -13,13 +13,13 @@ use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash as _, Hasher as _};
 use std::rc::Rc;
 
-use futures::StreamExt as _;
-use futures::channel::{mpsc, oneshot};
 use chiffon::{
     BackgroundExecutor, ForegroundExecutor, SharedString, SystemNotification,
     SystemNotificationResponse, Task,
 };
 use chiffon_util::ResultExt as _;
+use futures::StreamExt as _;
+use futures::channel::{mpsc, oneshot};
 use windows::Data::Xml::Dom::XmlDocument;
 use windows::Foundation::TypedEventHandler;
 use windows::UI::Notifications::{

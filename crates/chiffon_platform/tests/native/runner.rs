@@ -1,7 +1,7 @@
 use std::{panic, sync::mpsc, time::Duration};
 
-use futures::{FutureExt, StreamExt, channel::mpsc::unbounded, future::LocalBoxFuture};
 use chiffon::{AsyncApp, QuitMode};
+use futures::{FutureExt, StreamExt, channel::mpsc::unbounded, future::LocalBoxFuture};
 use libtest_mimic::{Arguments, Completion, Trial};
 
 pub(crate) struct NativeTest {

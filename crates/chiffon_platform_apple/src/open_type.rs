@@ -1,3 +1,4 @@
+use chiffon::{FontFallbacks, FontFeatures, FontWeight};
 use core_foundation::{
     array::{
         CFArray, CFArrayAppendValue, CFArrayCreateMutable, CFArrayRef, CFMutableArrayRef,
@@ -25,7 +26,6 @@ use core_text::{
     },
 };
 use font_kit::font::Font as FontKitFont;
-use chiffon::{FontFallbacks, FontFeatures, FontWeight};
 use objc2_core_text::{kCTFontOpenTypeFeatureTag, kCTFontOpenTypeFeatureValue};
 
 use crate::text_system::utf16_cf_string;

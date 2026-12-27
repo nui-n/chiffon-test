@@ -1238,7 +1238,10 @@ fn offer_key_down_before_native_view(
 ///
 /// This skips the input method handling a key press gets when the Chiffon view
 /// has keyboard input, because the native view has already done its own.
-fn pass_key_down_to_chiffon(window_state: &Rc<Mutex<MacWindowState>>, key_down: KeyDownEvent) -> bool {
+fn pass_key_down_to_chiffon(
+    window_state: &Rc<Mutex<MacWindowState>>,
+    key_down: KeyDownEvent,
+) -> bool {
     pass_input_to_chiffon(window_state, PlatformInput::KeyDown(key_down))
 }
 
@@ -1254,7 +1257,10 @@ fn pass_input_to_chiffon(window_state: &Rc<Mutex<MacWindowState>>, input: Platfo
 
 /// Dispatches a mouse press over a native view in Chiffon, and returns whether an
 /// element in front of the view kept it from the view.
-fn chiffon_keeps_press(window_state: &Rc<Mutex<MacWindowState>>, mouse_down: PlatformInput) -> bool {
+fn chiffon_keeps_press(
+    window_state: &Rc<Mutex<MacWindowState>>,
+    mouse_down: PlatformInput,
+) -> bool {
     let Some(mut callback) = window_state.lock().event_callback.take() else {
         return false;
     };

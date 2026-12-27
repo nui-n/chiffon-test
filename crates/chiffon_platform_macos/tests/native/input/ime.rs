@@ -2,11 +2,11 @@
 //! events used to produce them. Ranges in this interface count UTF-16 units.
 use super::{driver, input_window, test};
 use crate::macos::native_view;
-use futures::{StreamExt, channel::mpsc};
 use chiffon::{
     App, AsyncApp, Bounds, FocusHandle, InputHandler, Pixels, Point, UTF16Selection, Window,
     canvas, div, prelude::*,
 };
+use futures::{StreamExt, channel::mpsc};
 use objc2::{
     msg_send,
     rc::{Retained, Weak, autoreleasepool},
@@ -136,7 +136,10 @@ impl Render for TextField {
 
 pub(crate) async fn field(
     cx: &mut AsyncApp,
-) -> (chiffon::WindowHandle<TextField>, mpsc::UnboundedReceiver<Edit>) {
+) -> (
+    chiffon::WindowHandle<TextField>,
+    mpsc::UnboundedReceiver<Edit>,
+) {
     let (edits, received) = mpsc::unbounded();
     let handle = input_window(cx, move |focus| TextField {
         focus,

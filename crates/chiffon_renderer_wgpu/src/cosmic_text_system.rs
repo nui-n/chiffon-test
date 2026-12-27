@@ -1,16 +1,16 @@
 use anyhow::{Context as _, Ok, Result};
-use cosmic_text::{
-    Attrs, AttrsList, Ellipsize, Family, Font as CosmicTextFont,
-    FontFeatures as CosmicFontFeatures, FontSystem, ShapeBuffer, ShapeLine, Stretch, Style, Weight,
-    fallback::FontFallbackIter,
-    skrifa::raw::{FontRef, TableProvider as _, tables::cmap::PlatformId},
-};
 use chiffon::{
     Bounds, ColorBitmapSupport, ColorGlyphSupport, ColrSupport, DevicePixels, FallbackFontClass,
     Font, FontData, FontFaceInfo, FontFallbacks, FontFeatures, FontId, FontMetrics, FontRun,
     GenericFontFamily, GlyphId, IsZero as _, LineLayout, MissingGlyph, MissingGlyphSink, Pixels,
     PlatformTextSystem, RenderGlyphParams, SUBPIXEL_VARIANTS_X, SUBPIXEL_VARIANTS_Y, ShapedGlyph,
     ShapedRun, SharedString, Size, TextRenderingMode, point, size,
+};
+use cosmic_text::{
+    Attrs, AttrsList, Ellipsize, Family, Font as CosmicTextFont,
+    FontFeatures as CosmicFontFeatures, FontSystem, ShapeBuffer, ShapeLine, Stretch, Style, Weight,
+    fallback::FontFallbackIter,
+    skrifa::raw::{FontRef, TableProvider as _, tables::cmap::PlatformId},
 };
 
 use chiffon_util::collections::FxHashMap;
@@ -1834,7 +1834,8 @@ mod tests {
     #[test]
     fn fallback_font_prefers_configured_faces_and_skips_exclusions() -> Result<()> {
         const COLOR_FONT: &[u8] = include_bytes!("../../chiffon/test_fonts/GpuiTestColor.ttf");
-        const FORMAT_13_FONT: &[u8] = include_bytes!("../../chiffon/test_fonts/GpuiTestFormat13.ttf");
+        const FORMAT_13_FONT: &[u8] =
+            include_bytes!("../../chiffon/test_fonts/GpuiTestFormat13.ttf");
         let text_system = CosmicTextSystem::new_without_system_fonts("Lilex");
         text_system.add_fonts(vec![
             Cow::Borrowed(COLOR_FONT),
@@ -1987,7 +1988,9 @@ mod tests {
             Cow::Borrowed(include_bytes!(
                 "../../../assets/fonts/ibm-plex-sans/IBMPlexSans-Italic.ttf"
             )),
-            Cow::Borrowed(include_bytes!("../../chiffon/test_fonts/GpuiTestVariable.ttf")),
+            Cow::Borrowed(include_bytes!(
+                "../../chiffon/test_fonts/GpuiTestVariable.ttf"
+            )),
         ])?;
         let mut cx = chiffon::TestAppContext::builder()
             .with_text_system(Arc::new(system))

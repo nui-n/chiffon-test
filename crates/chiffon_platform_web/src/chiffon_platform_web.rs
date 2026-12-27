@@ -41,11 +41,11 @@ mod viewport;
 mod window;
 
 #[cfg(target_family = "wasm")]
+pub use chiffon_renderer_wgpu::WebBackendPreference;
+#[cfg(target_family = "wasm")]
 pub use dispatcher::WebDispatcher;
 #[cfg(target_family = "wasm")]
 pub use display::WebDisplay;
-#[cfg(target_family = "wasm")]
-pub use chiffon_renderer_wgpu::WebBackendPreference;
 #[cfg(target_family = "wasm")]
 pub use http_client::{FetchCredentials, FetchHttpClient};
 #[cfg(target_family = "wasm")]

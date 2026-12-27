@@ -56,12 +56,12 @@ use itertools::Itertools;
 use parking_lot::RwLock;
 use slotmap::SlotMap;
 
-use drag::DragState;
 use chiffon_util::{
     ResultExt,
     collections::{FxHashMap, FxHashSet, TypeIdHashMap, TypeIdHashSet},
     debug_panic,
 };
+use drag::DragState;
 use http_client::{HttpClient, Url};
 use smallvec::SmallVec;
 

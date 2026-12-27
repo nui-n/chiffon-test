@@ -1,6 +1,6 @@
-use criterion::{Criterion, criterion_group, criterion_main};
 use chiffon::{FontFallbacks, FontRun, PlatformTextSystem, font, px};
 use chiffon_renderer_wgpu::CosmicTextSystem;
+use criterion::{Criterion, criterion_group, criterion_main};
 use std::borrow::Cow;
 
 const LILEX: &[u8] = include_bytes!("../../../assets/fonts/lilex/Lilex-Regular.ttf");

@@ -12,10 +12,6 @@ use super::{CallbackSlot, application::IosApplicationState};
 use super::{IosDisplay, IosWindow};
 use anyhow::anyhow;
 use block2::RcBlock;
-use futures::{
-    StreamExt,
-    channel::{mpsc, oneshot},
-};
 use chiffon::{
     AnyWindowHandle, AppLifecyclePhase, ClipboardItem, ClipboardKind, CursorStyle,
     ForegroundExecutor, PathPromptOptions, Platform, PlatformDisplay, PlatformKeyboardLayout,
@@ -25,6 +21,10 @@ use chiffon::{
 use chiffon_platform_apple::{
     AppleActivity, AppleDispatcher, keychain, main_thread_marker,
     process_info::{self, ProcessInfoObserver},
+};
+use futures::{
+    StreamExt,
+    channel::{mpsc, oneshot},
 };
 use objc2::{MainThreadOnly, rc::Retained, runtime::ProtocolObject};
 use objc2_foundation::{

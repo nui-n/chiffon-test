@@ -577,13 +577,11 @@ fn atlas_filler_view(seed: u32, palette: &Palette, cx: &mut chiffon::App) -> chi
         .collect();
     let palette = *palette;
     element_view(cx, move |_, _| {
-        scene_root(&palette, "atlas_filler").child(
-            div().flex().flex_wrap().gap_1().children(
-                images.iter().map(|image| {
-                    chiffon::img(chiffon::ImageSource::Render(image.clone())).size(px(180.))
-                }),
-            ),
-        )
+        scene_root(&palette, "atlas_filler").child(div().flex().flex_wrap().gap_1().children(
+            images.iter().map(|image| {
+                chiffon::img(chiffon::ImageSource::Render(image.clone())).size(px(180.))
+            }),
+        ))
     })
 }
 

@@ -24,7 +24,10 @@ fn derived_context_uses_the_borrowed_window(cx: &mut chiffon::TestAppContext) {
             assert_eq!(*created_in, window.window_handle());
         });
         let root = context.replace_root_view(|_, _| chiffon::Empty);
-        assert_eq!(context.window.root::<chiffon::Empty>().unwrap().unwrap(), root);
+        assert_eq!(
+            context.window.root::<chiffon::Empty>().unwrap().unwrap(),
+            root
+        );
         let target = context.new_window_entity(|_, cx| Target(cx.focus_handle()));
         context.focus(&target);
         assert!(target.read(context.app).0.is_focused(context.window));

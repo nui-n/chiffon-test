@@ -2,13 +2,13 @@
 
 use std::borrow::Cow;
 
-use futures::{
-    StreamExt,
-    channel::{mpsc, oneshot},
-};
 use chiffon::{
     AppContext, AsyncApp, Bounds, Context, IntoElement, Pixels, QuitMode, Render, Size, Styled,
     TextRun, Window, WindowBounds, WindowOptions, black, div, font, point, px, size,
+};
+use futures::{
+    StreamExt,
+    channel::{mpsc, oneshot},
 };
 
 const IBM_PLEX: &[u8] =

@@ -1,6 +1,6 @@
-use dispatch2::{DispatchQueue, DispatchQueueGlobalPriority, DispatchTime, GlobalQueueIdentifier};
 use chiffon::{ActivityGuard, PlatformDispatcher, Priority, RunnableVariant, ThreadPriority};
 use chiffon_util::ResultExt;
+use dispatch2::{DispatchQueue, DispatchQueueGlobalPriority, DispatchTime, GlobalQueueIdentifier};
 use mach2::{
     kern_return::KERN_SUCCESS,
     mach_time::mach_timebase_info_data_t,

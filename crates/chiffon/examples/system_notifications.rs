@@ -105,7 +105,10 @@ fn run_example() {
         if !example_support::load_fonts(cx) {
             return;
         }
-        cx.set_app_identity("dev.zed.chiffon.system-notifications", "Chiffon Notifications");
+        cx.set_app_identity(
+            "dev.zed.chiffon.system-notifications",
+            "Chiffon Notifications",
+        );
 
         let view = cx.new(|_| SystemNotificationExample {
             revision: 0,
