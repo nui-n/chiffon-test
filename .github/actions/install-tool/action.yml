@@ -13,4 +13,3 @@ runs:
       uses: taiki-e/install-action@b36b4e6350e00acc48a8ae693c5e5a637a0b4786 # v2.91.11
       with:
         tool: ${{ inputs.tool }}
-        fallback: true

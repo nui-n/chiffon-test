@@ -2,8 +2,6 @@
 """Validate workspace license declarations and license files."""
 
 import json
-import os
-import posixpath
 import subprocess
 import sys
 from pathlib import Path
@@ -131,29 +129,10 @@ def check_license_files(
             continue
 
         license_path = crate_dir / "LICENSE"
-        relative_path = license_path.relative_to(root)
-        expected_target = posixpath.relpath(
-            "LICENSE",
-            crate_dir.relative_to(root).as_posix()
-        )
 
-        if not license_path.is_symlink():
-            errors.append(f"{relative_path} must be a symlink.")
-            continue
-
-        actual_target = os.readlink(license_path)
-
-        if os.name == "nt":
-            actual_target = actual_target.replace("\\", "/")
-
-        if actual_target != expected_target:
-            errors.append(
-                f"{relative_path} must point to {expected_target!r}, "
-                f"got {actual_target!r}."
-            )
-
-        if not license_path.is_file():
-            errors.append(f"{relative_path} is broken.")
+        if license_path.exists() or license_path.is_symlink():
+            relative_path = license_path.relative_to(root)
+            errors.append(f"{relative_path} must not exist.")
 
 
 def main() -> None:
