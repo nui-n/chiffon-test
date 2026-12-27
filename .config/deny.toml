@@ -38,5 +38,3 @@ allow = [
 ignore = [
     { id = "RUSTSEC-2026-0724", reason = "Waiting for upstream compatibility with zbus >= 6.9.0." },
 ]
-
-patched = "deny"
