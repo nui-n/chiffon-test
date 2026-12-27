@@ -24,6 +24,7 @@ runs:
         cache-after-prepare: true
         prepare: |
           pkg install -y \
+            dbus \
             dejavu \
             fontconfig \
             libxkbcommon \
