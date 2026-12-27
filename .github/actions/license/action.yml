@@ -1,0 +1,9 @@
+name: License
+description: Validate workspace license declarations and license files
+
+runs:
+  using: composite
+  steps:
+    - name: Check licenses
+      run: python3 script/check-licenses
+      shell: bash

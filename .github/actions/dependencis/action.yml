@@ -1,0 +1,23 @@
+name: Dependencies
+description: Check dependency policies and unused dependencies
+
+runs:
+  using: composite
+  steps:
+    - name: Install cargo-deny
+      uses: ./.github/actions/install-tool
+      with:
+        tool: cargo-deny@0.22
+
+    - name: Check dependencies
+      run: cargo deny check
+      shell: bash
+
+    - name: Install cargo-shear
+      uses: ./.github/actions/install-tool
+      with:
+        tool: cargo-shear
+
+    - name: Check unused dependencies
+      run: cargo shear@1.14 --deny-warnings
+      shell: bash

@@ -1,0 +1,14 @@
+name: Tests
+description: Run tests with nextest
+
+runs:
+  using: composite
+  steps:
+    - name: Install nextest
+      uses: ./.github/actions/install-tool
+      with:
+        tool: cargo-nextest@0.9
+
+    - name: Run tests
+      run: cargo nextest run --locked --workspace --no-fail-fast
+      shell: bash

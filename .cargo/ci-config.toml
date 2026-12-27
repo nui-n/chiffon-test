@@ -1,0 +1,30 @@
+# This configuration is intended for CI builds and is not loaded by Cargo automatically.
+# CI workflows copy this file to .cargo/config.toml before running Cargo commands.
+#
+# Cargo merges configuration from multiple files according to its configuration hierarchy.
+# When the same setting is defined in multiple files, the higher-priority configuration takes precedence.
+# Arrays are merged. See:
+# https://doc.rust-lang.org/cargo/reference/config.html#hierarchical-structure
+#
+# This file allows CI builds to use stricter settings than local development builds.
+# For example, `-D warnings` makes compilation fail when warnings are emitted.
+# Keeping this setting out of the regular config.toml avoids imposing that restriction on local development.
+#
+# RUSTFLAGS is not used because it overrides rustflags specified in
+# Cargo configuration files instead of preserving and merging them.
+#
+# `[target.'cfg(all())']` is used instead of `[build]` because target-specific rustflags
+# are cumulative across matching target configurations.
+
+[target.'cfg(all())']
+rustflags = ["-D", "warnings"]
+
+# MSVC's linker embeds build timestamps in DLLs unless `/Brepro` is specified.
+# This causes unnecessary cache misses in sccache because proc-macro crates
+# are relinked on every run, changing the DLLs loaded by dependent crates.
+[target.'cfg(all(windows, target_env = "msvc"))']
+rustflags = ["-C", "link-arg=/Brepro"]
+
+# Full debug information is unnecessary for CI development builds and tests.
+[profile.dev]
+debug = "limited"

@@ -1,0 +1,55 @@
+name: Linux
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  fmt:
+    name: Format
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - &checkout
+        name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-rust
+      - uses: ./.github/actions/fmt
+
+  clippy:
+    name: Clippy
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - *checkout
+      - uses: ./.github/actions/linux-deps
+      - uses: ./.github/actions/setup-rust
+      - uses: ./.github/actions/clippy
+
+  tests:
+    name: Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - *checkout
+      - uses: ./.github/actions/linux-deps
+      - uses: ./.github/actions/setup-rust
+      - uses: ./.github/actions/tests
+
+  doctests:
+    name: Doctests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - *checkout
+      - uses: ./.github/actions/linux-deps
+      - uses: ./.github/actions/setup-rust
+      - uses: ./.github/actions/doctests

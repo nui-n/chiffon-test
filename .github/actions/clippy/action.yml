@@ -1,0 +1,9 @@
+name: Clippy
+description: Run Clippy across the workspace
+
+runs:
+  using: composite
+  steps:
+    - name: Run Clippy
+      run: cargo clippy --locked --workspace --all-targets -- -D warnings
+      shell: bash

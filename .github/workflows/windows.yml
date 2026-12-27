@@ -1,0 +1,32 @@
+name: Windows
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  clippy:
+    name: Clippy
+    runs-on: windows-latest
+    timeout-minutes: 45
+
+    steps:
+      - &checkout
+        name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-rust
+      - uses: ./.github/actions/clippy
+
+  tests:
+    name: Tests
+    runs-on: windows-latest
+    timeout-minutes: 45
+
+    steps:
+      - *checkout
+      - uses: ./.github/actions/setup-rust
+      - uses: ./.github/actions/tests

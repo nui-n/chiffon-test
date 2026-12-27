@@ -1,0 +1,9 @@
+name: Doctests
+description: Run documentation tests
+
+runs:
+  using: composite
+  steps:
+    - name: Run doctests
+      run: cargo test --locked --workspace --doc
+      shell: bash

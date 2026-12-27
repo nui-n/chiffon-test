@@ -1,0 +1,41 @@
+name: FreeBSD
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  clippy:
+    name: Clippy
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - &checkout
+        name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run Clippy
+        uses: ./.github/actions/run-on-freebsd
+        with:
+          run: |
+            cargo clippy --locked --workspace --all-targets -- -D warnings
+
+  tests:
+    name: Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - *checkout
+      - name: Run tests
+        uses: ./.github/actions/run-on-freebsd
+        with:
+          extra-packages: curl
+          run: |
+            curl -LsSf https://get.nexte.st/install.sh | sh -s -- --version 0.9
+
+            cargo nextest run --locked --workspace --no-fail-fast
