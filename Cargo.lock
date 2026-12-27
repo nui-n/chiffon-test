@@ -871,6 +871,489 @@ dependencies = [
 ]
 
 [[package]]
+name = "chiffon"
+version = "0.3.0"
+dependencies = [
+ "accesskit",
+ "anyhow",
+ "async-channel",
+ "async-io",
+ "async-tungstenite",
+ "backtrace",
+ "bitflags",
+ "blocking",
+ "chiffon-macros",
+ "chiffon_bench_metrics",
+ "chiffon_http_client",
+ "chiffon_platform",
+ "chiffon_platform_web",
+ "chiffon_refineable",
+ "chiffon_scheduler",
+ "chiffon_shared_string",
+ "chiffon_sum_tree",
+ "chiffon_util",
+ "criterion",
+ "derive_more",
+ "dioxus-cli-config",
+ "dioxus-devtools-types",
+ "env_logger",
+ "etagere",
+ "futures",
+ "futures-concurrency",
+ "getrandom 0.3.4",
+ "hashlink",
+ "hdrhistogram",
+ "heapless",
+ "icu_segmenter",
+ "image",
+ "inventory",
+ "itertools 0.14.0",
+ "jiff",
+ "libc",
+ "libtest-mimic",
+ "log",
+ "lyon_extra",
+ "lyon_path",
+ "num_cpus",
+ "objc2 0.6.5",
+ "objc2-core-foundation",
+ "objc2-core-video",
+ "objc2-metal 0.3.2",
+ "parking",
+ "parking_lot 0.13.0",
+ "pin-project",
+ "pollster 1.0.3",
+ "postage",
+ "profiling",
+ "proptest",
+ "rand 0.9.5",
+ "raw-window-handle",
+ "resvg",
+ "schemars",
+ "seahash",
+ "serde",
+ "serde_json",
+ "skrifa 0.50.0",
+ "slotmap",
+ "smallvec",
+ "spin 0.10.1",
+ "stacksafe",
+ "static_assertions",
+ "strum",
+ "subsecond",
+ "taffy",
+ "thiserror 2.0.21",
+ "tiny-skia-path",
+ "unicode-segmentation",
+ "url",
+ "usvg",
+ "uuid",
+ "waker-fn",
+ "wasm-bindgen",
+ "web-sys",
+ "windows",
+]
+
+[[package]]
+name = "chiffon-macros"
+version = "0.3.0"
+dependencies = [
+ "chiffon",
+ "heck",
+ "proc-macro2",
+ "quote",
+ "syn 2.0.119",
+ "trybuild",
+]
+
+[[package]]
+name = "chiffon_bench_metrics"
+version = "0.3.0"
+dependencies = [
+ "anyhow",
+ "criterion",
+ "libc",
+ "perf-event2",
+ "windows",
+]
+
+[[package]]
+name = "chiffon_derive_refineable"
+version = "0.3.0"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 2.0.119",
+]
+
+[[package]]
+name = "chiffon_http_client"
+version = "0.3.0"
+dependencies = [
+ "anyhow",
+ "bytes",
+ "futures",
+ "http",
+ "http-body",
+ "log",
+ "parking_lot 0.13.0",
+ "serde",
+ "serde_json",
+ "url",
+]
+
+[[package]]
+name = "chiffon_platform"
+version = "0.3.0"
+dependencies = [
+ "anyhow",
+ "async-io",
+ "async-process",
+ "chiffon",
+ "chiffon-macros",
+ "chiffon_bench_metrics",
+ "chiffon_platform",
+ "chiffon_platform_ios",
+ "chiffon_platform_linux",
+ "chiffon_platform_macos",
+ "chiffon_platform_web",
+ "chiffon_platform_windows",
+ "chiffon_renderer_wgpu",
+ "console_error_panic_hook",
+ "criterion",
+ "futures",
+ "inventory",
+ "libtest-mimic",
+]
+
+[[package]]
+name = "chiffon_platform_apple"
+version = "0.3.0"
+dependencies = [
+ "anyhow",
+ "block2 0.6.2",
+ "chiffon",
+ "chiffon_util",
+ "core-foundation",
+ "core-foundation-sys",
+ "core-graphics",
+ "core-text",
+ "dispatch2",
+ "futures",
+ "libc",
+ "log",
+ "mach2",
+ "objc2 0.6.5",
+ "objc2-core-foundation",
+ "objc2-core-text",
+ "objc2-foundation 0.3.2",
+ "objc2-quartz-core 0.3.2",
+ "objc2-security",
+ "parking_lot 0.13.0",
+ "pathfinder_geometry",
+ "smallvec",
+ "thiserror 2.0.21",
+ "zed-font-kit",
+]
+
+[[package]]
+name = "chiffon_platform_ios"
+version = "0.3.0"
+dependencies = [
+ "anyhow",
+ "block2 0.6.2",
+ "chiffon",
+ "chiffon_platform",
+ "chiffon_platform_apple",
+ "chiffon_renderer_metal",
+ "futures",
+ "log",
+ "objc2 0.6.5",
+ "objc2-core-foundation",
+ "objc2-foundation 0.3.2",
+ "objc2-quartz-core 0.3.2",
+ "objc2-ui-kit",
+ "parking_lot 0.13.0",
+ "raw-window-handle",
+ "slotmap",
+ "uuid",
+]
+
+[[package]]
+name = "chiffon_platform_linux"
+version = "0.3.0"
+dependencies = [
+ "accesskit",
+ "accesskit_unix",
+ "anyhow",
+ "as-raw-xcb-connection",
+ "ashpd",
+ "async-io",
+ "async-process",
+ "bytemuck",
+ "calloop",
+ "calloop-wayland-source",
+ "chiffon",
+ "chiffon_http_client",
+ "chiffon_renderer_wgpu",
+ "chiffon_util",
+ "filedescriptor",
+ "futures",
+ "libc",
+ "log",
+ "memmap2",
+ "notify-rust",
+ "oo7",
+ "open",
+ "parking_lot 0.13.0",
+ "raw-window-handle",
+ "smallvec",
+ "url",
+ "uuid",
+ "wayland-backend",
+ "wayland-client",
+ "wayland-cursor",
+ "wayland-protocols",
+ "wayland-protocols-plasma",
+ "wayland-protocols-wlr",
+ "x11rb",
+ "xkbcommon",
+ "zed-xim",
+]
+
+[[package]]
+name = "chiffon_platform_macos"
+version = "0.3.0"
+dependencies = [
+ "accesskit",
+ "accesskit_macos",
+ "anyhow",
+ "block2 0.6.2",
+ "chiffon",
+ "chiffon-macros",
+ "chiffon_platform_apple",
+ "chiffon_renderer_metal",
+ "chiffon_scheduler",
+ "chiffon_util",
+ "core-foundation",
+ "core-foundation-sys",
+ "core-graphics",
+ "ctor",
+ "dispatch2",
+ "foreign-types",
+ "futures",
+ "inventory",
+ "libtest-mimic",
+ "log",
+ "objc2 0.6.5",
+ "objc2-app-kit 0.3.2",
+ "objc2-core-graphics",
+ "objc2-core-video",
+ "objc2-foundation 0.3.2",
+ "objc2-metal 0.3.2",
+ "objc2-quartz-core 0.3.2",
+ "objc2-uniform-type-identifiers",
+ "objc2-user-notifications",
+ "parking_lot 0.13.0",
+ "raw-window-handle",
+ "semver",
+ "serde_json",
+ "smallvec",
+ "strum",
+ "uuid",
+]
+
+[[package]]
+name = "chiffon_platform_web"
+version = "0.3.0"
+dependencies = [
+ "anyhow",
+ "async-channel",
+ "chiffon",
+ "chiffon_http_client",
+ "chiffon_renderer_wgpu",
+ "chiffon_util",
+ "console_error_panic_hook",
+ "futures",
+ "js-sys",
+ "log",
+ "parking_lot 0.13.0",
+ "raw-window-handle",
+ "smallvec",
+ "unicode-properties",
+ "unicode-script",
+ "unicode-segmentation",
+ "uuid",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
+ "wasm_thread",
+ "web-sys",
+ "web-time",
+]
+
+[[package]]
+name = "chiffon_platform_windows"
+version = "0.3.0"
+dependencies = [
+ "accesskit",
+ "accesskit_windows",
+ "anyhow",
+ "chiffon",
+ "chiffon_platform_windows",
+ "chiffon_renderer_d3d11",
+ "chiffon_scheduler",
+ "chiffon_util",
+ "dunce",
+ "embed-resource",
+ "futures",
+ "image",
+ "itertools 0.14.0",
+ "log",
+ "parking_lot 0.13.0",
+ "rand 0.9.5",
+ "raw-window-handle",
+ "serde_json",
+ "smallvec",
+ "unicode-bidi",
+ "uuid",
+ "windows",
+ "windows-core",
+ "windows-numerics",
+ "windows-registry",
+]
+
+[[package]]
+name = "chiffon_refineable"
+version = "0.3.0"
+dependencies = [
+ "chiffon_derive_refineable",
+]
+
+[[package]]
+name = "chiffon_renderer_d3d11"
+version = "0.3.0"
+dependencies = [
+ "anyhow",
+ "chiffon",
+ "chiffon_util",
+ "etagere",
+ "find-msvc-tools",
+ "itertools 0.14.0",
+ "log",
+ "windows",
+]
+
+[[package]]
+name = "chiffon_renderer_metal"
+version = "0.3.0"
+dependencies = [
+ "anyhow",
+ "block2 0.6.2",
+ "cbindgen",
+ "chiffon",
+ "dispatch2",
+ "etagere",
+ "log",
+ "objc2 0.6.5",
+ "objc2-core-foundation",
+ "objc2-core-graphics",
+ "objc2-core-video",
+ "objc2-foundation 0.3.2",
+ "objc2-metal 0.3.2",
+ "objc2-quartz-core 0.3.2",
+ "parking_lot 0.13.0",
+]
+
+[[package]]
+name = "chiffon_renderer_wgpu"
+version = "0.3.0"
+dependencies = [
+ "anyhow",
+ "bytemuck",
+ "chiffon",
+ "chiffon_util",
+ "cosmic-text",
+ "criterion",
+ "etagere",
+ "itertools 0.14.0",
+ "js-sys",
+ "log",
+ "naga",
+ "parking_lot 0.13.0",
+ "profiling",
+ "raw-window-handle",
+ "smallvec",
+ "swash",
+ "unicode-bidi",
+ "unicode-script",
+ "unicode-segmentation",
+ "web-sys",
+ "wgpu",
+ "zed-font-kit",
+]
+
+[[package]]
+name = "chiffon_scheduler"
+version = "0.3.0"
+dependencies = [
+ "async-task 4.8.0 (git+https://github.com/Veykril/async-task?rev=e91a66cfe9fbdbebe189d86a30d7957cececdc71)",
+ "backtrace",
+ "blocking",
+ "flume",
+ "futures",
+ "indexmap",
+ "parking_lot 0.13.0",
+ "rand 0.9.5",
+ "spin 0.10.1",
+ "static_assertions",
+ "web-time",
+]
+
+[[package]]
+name = "chiffon_shared_string"
+version = "0.3.0"
+dependencies = [
+ "schemars",
+ "serde",
+ "smol_str",
+]
+
+[[package]]
+name = "chiffon_sum_tree"
+version = "0.3.0"
+dependencies = [
+ "env_logger",
+ "heapless",
+ "log",
+ "proptest",
+ "rand 0.9.5",
+ "rayon",
+]
+
+[[package]]
+name = "chiffon_util"
+version = "0.3.0"
+dependencies = [
+ "anyhow",
+ "log",
+ "rustc-hash 2.1.4",
+ "which",
+]
+
+[[package]]
+name = "chiffon_visual_tests"
+version = "0.3.0"
+dependencies = [
+ "anyhow",
+ "chiffon",
+ "chiffon_platform",
+ "chiffon_visual_tests",
+ "image",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ciborium"
 version = "0.2.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2146,489 +2629,6 @@ dependencies = [
  "presser",
  "thiserror 2.0.21",
  "windows",
-]
-
-[[package]]
-name = "chiffon"
-version = "0.3.0"
-dependencies = [
- "accesskit",
- "anyhow",
- "async-channel",
- "async-io",
- "async-tungstenite",
- "backtrace",
- "bitflags",
- "blocking",
- "criterion",
- "derive_more",
- "dioxus-cli-config",
- "dioxus-devtools-types",
- "env_logger",
- "etagere",
- "futures",
- "futures-concurrency",
- "getrandom 0.3.4",
- "chiffon-macros",
- "chiffon_bench_metrics",
- "chiffon_http_client",
- "chiffon_platform",
- "chiffon_platform_web",
- "chiffon_refineable",
- "chiffon_scheduler",
- "chiffon_shared_string",
- "chiffon_sum_tree",
- "chiffon_util",
- "hashlink",
- "hdrhistogram",
- "heapless",
- "icu_segmenter",
- "image",
- "inventory",
- "itertools 0.14.0",
- "jiff",
- "libc",
- "libtest-mimic",
- "log",
- "lyon_extra",
- "lyon_path",
- "num_cpus",
- "objc2 0.6.5",
- "objc2-core-foundation",
- "objc2-core-video",
- "objc2-metal 0.3.2",
- "parking",
- "parking_lot 0.13.0",
- "pin-project",
- "pollster 1.0.3",
- "postage",
- "profiling",
- "proptest",
- "rand 0.9.5",
- "raw-window-handle",
- "resvg",
- "schemars",
- "seahash",
- "serde",
- "serde_json",
- "skrifa 0.50.0",
- "slotmap",
- "smallvec",
- "spin 0.10.1",
- "stacksafe",
- "static_assertions",
- "strum",
- "subsecond",
- "taffy",
- "thiserror 2.0.21",
- "tiny-skia-path",
- "unicode-segmentation",
- "url",
- "usvg",
- "uuid",
- "waker-fn",
- "wasm-bindgen",
- "web-sys",
- "windows",
-]
-
-[[package]]
-name = "chiffon-macros"
-version = "0.3.0"
-dependencies = [
- "chiffon",
- "heck",
- "proc-macro2",
- "quote",
- "syn 2.0.119",
- "trybuild",
-]
-
-[[package]]
-name = "chiffon_bench_metrics"
-version = "0.3.0"
-dependencies = [
- "anyhow",
- "criterion",
- "libc",
- "perf-event2",
- "windows",
-]
-
-[[package]]
-name = "chiffon_derive_refineable"
-version = "0.3.0"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn 2.0.119",
-]
-
-[[package]]
-name = "chiffon_http_client"
-version = "0.3.0"
-dependencies = [
- "anyhow",
- "bytes",
- "futures",
- "http",
- "http-body",
- "log",
- "parking_lot 0.13.0",
- "serde",
- "serde_json",
- "url",
-]
-
-[[package]]
-name = "chiffon_platform"
-version = "0.3.0"
-dependencies = [
- "anyhow",
- "async-io",
- "async-process",
- "console_error_panic_hook",
- "criterion",
- "futures",
- "chiffon",
- "chiffon-macros",
- "chiffon_bench_metrics",
- "chiffon_platform",
- "chiffon_platform_ios",
- "chiffon_platform_linux",
- "chiffon_platform_macos",
- "chiffon_platform_web",
- "chiffon_platform_windows",
- "chiffon_renderer_wgpu",
- "inventory",
- "libtest-mimic",
-]
-
-[[package]]
-name = "chiffon_platform_apple"
-version = "0.3.0"
-dependencies = [
- "anyhow",
- "block2 0.6.2",
- "core-foundation",
- "core-foundation-sys",
- "core-graphics",
- "core-text",
- "dispatch2",
- "futures",
- "chiffon",
- "chiffon_util",
- "libc",
- "log",
- "mach2",
- "objc2 0.6.5",
- "objc2-core-foundation",
- "objc2-core-text",
- "objc2-foundation 0.3.2",
- "objc2-quartz-core 0.3.2",
- "objc2-security",
- "parking_lot 0.13.0",
- "pathfinder_geometry",
- "smallvec",
- "thiserror 2.0.21",
- "zed-font-kit",
-]
-
-[[package]]
-name = "chiffon_platform_ios"
-version = "0.3.0"
-dependencies = [
- "anyhow",
- "block2 0.6.2",
- "futures",
- "chiffon",
- "chiffon_platform",
- "chiffon_platform_apple",
- "chiffon_renderer_metal",
- "log",
- "objc2 0.6.5",
- "objc2-core-foundation",
- "objc2-foundation 0.3.2",
- "objc2-quartz-core 0.3.2",
- "objc2-ui-kit",
- "parking_lot 0.13.0",
- "raw-window-handle",
- "slotmap",
- "uuid",
-]
-
-[[package]]
-name = "chiffon_platform_linux"
-version = "0.3.0"
-dependencies = [
- "accesskit",
- "accesskit_unix",
- "anyhow",
- "as-raw-xcb-connection",
- "ashpd",
- "async-io",
- "async-process",
- "bytemuck",
- "calloop",
- "calloop-wayland-source",
- "filedescriptor",
- "futures",
- "chiffon",
- "chiffon_http_client",
- "chiffon_renderer_wgpu",
- "chiffon_util",
- "libc",
- "log",
- "memmap2",
- "notify-rust",
- "oo7",
- "open",
- "parking_lot 0.13.0",
- "raw-window-handle",
- "smallvec",
- "url",
- "uuid",
- "wayland-backend",
- "wayland-client",
- "wayland-cursor",
- "wayland-protocols",
- "wayland-protocols-plasma",
- "wayland-protocols-wlr",
- "x11rb",
- "xkbcommon",
- "zed-xim",
-]
-
-[[package]]
-name = "chiffon_platform_macos"
-version = "0.3.0"
-dependencies = [
- "accesskit",
- "accesskit_macos",
- "anyhow",
- "block2 0.6.2",
- "core-foundation",
- "core-foundation-sys",
- "core-graphics",
- "ctor",
- "dispatch2",
- "foreign-types",
- "futures",
- "chiffon",
- "chiffon-macros",
- "chiffon_platform_apple",
- "chiffon_renderer_metal",
- "chiffon_scheduler",
- "chiffon_util",
- "inventory",
- "libtest-mimic",
- "log",
- "objc2 0.6.5",
- "objc2-app-kit 0.3.2",
- "objc2-core-graphics",
- "objc2-core-video",
- "objc2-foundation 0.3.2",
- "objc2-metal 0.3.2",
- "objc2-quartz-core 0.3.2",
- "objc2-uniform-type-identifiers",
- "objc2-user-notifications",
- "parking_lot 0.13.0",
- "raw-window-handle",
- "semver",
- "serde_json",
- "smallvec",
- "strum",
- "uuid",
-]
-
-[[package]]
-name = "chiffon_platform_web"
-version = "0.3.0"
-dependencies = [
- "anyhow",
- "async-channel",
- "console_error_panic_hook",
- "futures",
- "chiffon",
- "chiffon_http_client",
- "chiffon_renderer_wgpu",
- "chiffon_util",
- "js-sys",
- "log",
- "parking_lot 0.13.0",
- "raw-window-handle",
- "smallvec",
- "unicode-properties",
- "unicode-script",
- "unicode-segmentation",
- "uuid",
- "wasm-bindgen",
- "wasm-bindgen-futures",
- "wasm_thread",
- "web-sys",
- "web-time",
-]
-
-[[package]]
-name = "chiffon_platform_windows"
-version = "0.3.0"
-dependencies = [
- "accesskit",
- "accesskit_windows",
- "anyhow",
- "dunce",
- "embed-resource",
- "futures",
- "chiffon",
- "chiffon_platform_windows",
- "chiffon_renderer_d3d11",
- "chiffon_scheduler",
- "chiffon_util",
- "image",
- "itertools 0.14.0",
- "log",
- "parking_lot 0.13.0",
- "rand 0.9.5",
- "raw-window-handle",
- "serde_json",
- "smallvec",
- "unicode-bidi",
- "uuid",
- "windows",
- "windows-core",
- "windows-numerics",
- "windows-registry",
-]
-
-[[package]]
-name = "chiffon_refineable"
-version = "0.3.0"
-dependencies = [
- "chiffon_derive_refineable",
-]
-
-[[package]]
-name = "chiffon_renderer_d3d11"
-version = "0.3.0"
-dependencies = [
- "anyhow",
- "etagere",
- "find-msvc-tools",
- "chiffon",
- "chiffon_util",
- "itertools 0.14.0",
- "log",
- "windows",
-]
-
-[[package]]
-name = "chiffon_renderer_metal"
-version = "0.3.0"
-dependencies = [
- "anyhow",
- "block2 0.6.2",
- "cbindgen",
- "dispatch2",
- "etagere",
- "chiffon",
- "log",
- "objc2 0.6.5",
- "objc2-core-foundation",
- "objc2-core-graphics",
- "objc2-core-video",
- "objc2-foundation 0.3.2",
- "objc2-metal 0.3.2",
- "objc2-quartz-core 0.3.2",
- "parking_lot 0.13.0",
-]
-
-[[package]]
-name = "chiffon_renderer_wgpu"
-version = "0.3.0"
-dependencies = [
- "anyhow",
- "bytemuck",
- "cosmic-text",
- "criterion",
- "etagere",
- "chiffon",
- "chiffon_util",
- "itertools 0.14.0",
- "js-sys",
- "log",
- "naga",
- "parking_lot 0.13.0",
- "profiling",
- "raw-window-handle",
- "smallvec",
- "swash",
- "unicode-bidi",
- "unicode-script",
- "unicode-segmentation",
- "web-sys",
- "wgpu",
- "zed-font-kit",
-]
-
-[[package]]
-name = "chiffon_scheduler"
-version = "0.3.0"
-dependencies = [
- "async-task 4.8.0 (git+https://github.com/Veykril/async-task?rev=e91a66cfe9fbdbebe189d86a30d7957cececdc71)",
- "backtrace",
- "blocking",
- "flume",
- "futures",
- "indexmap",
- "parking_lot 0.13.0",
- "rand 0.9.5",
- "spin 0.10.1",
- "static_assertions",
- "web-time",
-]
-
-[[package]]
-name = "chiffon_shared_string"
-version = "0.3.0"
-dependencies = [
- "schemars",
- "serde",
- "smol_str",
-]
-
-[[package]]
-name = "chiffon_sum_tree"
-version = "0.3.0"
-dependencies = [
- "env_logger",
- "heapless",
- "log",
- "proptest",
- "rand 0.9.5",
- "rayon",
-]
-
-[[package]]
-name = "chiffon_util"
-version = "0.3.0"
-dependencies = [
- "anyhow",
- "log",
- "rustc-hash 2.1.4",
- "which",
-]
-
-[[package]]
-name = "chiffon_visual_tests"
-version = "0.3.0"
-dependencies = [
- "anyhow",
- "chiffon",
- "chiffon_platform",
- "chiffon_visual_tests",
- "image",
- "serde",
- "serde_json",
 ]
 
 [[package]]
