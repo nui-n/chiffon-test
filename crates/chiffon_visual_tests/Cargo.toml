@@ -2,8 +2,8 @@
 name = "chiffon_visual_tests"
 version.workspace = true
 edition.workspace = true
-publish = false
-license = "Apache-2.0"
+publish.workspace = true
+license.workspace = true
 description = "A catalog of scenes that Chiffon renders to images, for comparing rendering across commits and platforms"
 repository.workspace = true
 readme = "README.md"

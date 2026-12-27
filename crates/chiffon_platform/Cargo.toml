@@ -1,15 +1,15 @@
 [package]
 name = "chiffon_platform"
 version.workspace = true
-edition.workspace = true
-publish.workspace = true
-license = "Apache-2.0"
 description = "Selects the Chiffon platform backend for the current target"
+publish.workspace = true
+edition.workspace = true
+license.workspace = true
 repository.workspace = true
-homepage.workspace = true
+readme = "README.md"
 keywords = ["chiffon", "gui", "platform", "windowing"]
 categories = ["gui"]
-readme = "README.md"
+
 
 [lints]
 workspace = true

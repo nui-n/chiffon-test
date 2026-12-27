@@ -5,5 +5,5 @@ runs:
   using: composite
   steps:
     - name: Check licenses
-      run: python3 script/check-licenses
+      run: python3 script/check-licenses.py
       shell: bash

@@ -1,12 +1,11 @@
 [package]
 name = "chiffon"
 version.workspace = true
-edition.workspace = true
 description = "A GPU-accelerated UI framework for Rust"
-repository.workspace = true
 publish.workspace = true
-license = "Apache-2.0"
-homepage.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
 readme = "README.md"
 keywords = ["gui", "ui", "desktop", "gpu", "cross-platform"]
 categories = ["gui"]
