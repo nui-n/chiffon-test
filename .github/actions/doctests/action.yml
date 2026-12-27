@@ -5,5 +5,5 @@ runs:
   using: composite
   steps:
     - name: Run doctests
-      run: cargo test --locked --workspace --doc
+      run: cargo test --locked --workspace --doc --no-fail-fast
       shell: bash

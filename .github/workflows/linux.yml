@@ -41,24 +41,6 @@ jobs:
       - *checkout
       - uses: ./.github/actions/linux-deps
       - uses: ./.github/actions/setup-rust
-      - name: Install graphics inspection tools
-        run: |
-          sudo apt-get install -y --no-install-recommends \
-            mesa-utils \
-            vulkan-tools
-      - name: Inspect graphics environment
-        run: |
-          echo "=== Environment ==="
-          env | sort | grep -E 'DISPLAY|WAYLAND|LIBGL|MESA|VK_|WGPU' || true
-
-          echo "=== Vulkan ==="
-          vulkaninfo --summary || true
-
-          echo "=== OpenGL ==="
-          glxinfo -B || true
-
-          echo "=== Devices ==="
-          ls -l /dev/dri || true
       - uses: ./.github/actions/tests
 
   doctests:

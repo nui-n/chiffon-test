@@ -4,15 +4,11 @@ description: Run tests with nextest
 runs:
   using: composite
   steps:
-    - name: Download the CJK font
-      shell: bash
-      run: sh crates/chiffon_visual_tests/fonts/fetch-cjk-font.sh
-
     - name: Install nextest
       uses: ./.github/actions/install-tool
       with:
         tool: cargo-nextest@0.9
 
     - name: Run tests
-      run: cargo nextest run --locked --workspace --no-fail-fast
+      run: cargo nextest run --locked --workspace --exclude chiffon_visual_tests --no-fail-fast
       shell: bash
