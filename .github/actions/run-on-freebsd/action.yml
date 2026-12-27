@@ -15,10 +15,12 @@ runs:
   using: composite
   steps:
     - name: Run on FreeBSD
-      uses: vmactions/freebsd-vm@v1
+      uses: vmactions/freebsd-vm@ce0e1b31d546d0c27ad43c9ec18f10bca2487915 # v1.6.1
       with:
         release: "15.2"
         sync: rsync
+        cpu: 4
+        mem: 12288
         cache-after-prepare: true
         prepare: |
           pkg install -y \
