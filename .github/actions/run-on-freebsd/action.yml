@@ -24,7 +24,7 @@ runs:
         cache-after-prepare: true
         prepare: |
           pkg install -y \
-            rustup-init pkgconf fontconfig libxkbcommon libxcb vulkan-loader wayland ${{ inputs.extra-packages }}
+            rustup-init pkgconf fontconfig dejavu libxkbcommon libxcb vulkan-loader wayland ${{ inputs.extra-packages }}
         run: |
           rustup-init -y --profile minimal --default-toolchain none
           . "$HOME/.cargo/env"
