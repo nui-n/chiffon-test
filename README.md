@@ -13,9 +13,9 @@
 - [Overview](#overview)
 - [Design Principles](#design-principles)
 - [Development](#development)
-  - [Requirements](#requirements)
-  - [Checking and Testing](#checking-and-testing)
-  - [Building](#building)
+    - [Requirements](#requirements)
+    - [Checking and Testing](#checking-and-testing)
+    - [Building](#building)
 - [Acknowledgements](#acknowledgements)
 - [License](#license)
 
@@ -62,7 +62,7 @@ cargo build
 
 Chiffon は、[Zed Industries](https://zed.dev/) が開発する [GPUI](https://github.com/zed-industries/gpui) から派生したプロジェクトです。
 
-Chiffon の開発者および貢献者に感謝します。
+GPUI の開発者および貢献者に感謝します。
 
 ## License
 

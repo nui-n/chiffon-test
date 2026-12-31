@@ -5,7 +5,7 @@ name: Visual
 
 on:
   schedule:
-    - cron: "30 7 * * *"
+    - cron: "30 6 * * *"
   workflow_dispatch:
 
 permissions:
@@ -59,13 +59,6 @@ jobs:
         run: cargo nextest run --locked --release -p chiffon_visual_tests --no-fail-fast
         shell: bash
 
-      # The invariants need no baseline: rendering is repeatable,
-      # translating a scene translates its pixels, and so on.
-      - name: Run the visual tests
-        if: matrix.os != 'freebsd'
-        run: cargo test --locked --release -p chiffon_visual_tests
-        shell: bash
-
       - name: Render the scenes
         if: ${{ matrix.os != 'freebsd' && !cancelled() }}
         run: cargo run --locked --release -p chiffon_visual_tests --features test-support --bin render_scenes -- --out "target/visual-scenes/${{ matrix.os }}"
@@ -84,8 +77,6 @@ jobs:
             status=0
 
             cargo nextest run --locked --release -p chiffon_visual_tests --no-fail-fast || status=$?
-
-            cargo test --locked --release -p chiffon_visual_tests || status=$?
 
             cargo run --locked --release -p chiffon_visual_tests --features test-support --bin render_scenes -- --out "target/visual-scenes/freebsd" || status=$?
 

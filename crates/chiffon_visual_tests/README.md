@@ -1,13 +1,13 @@
 # chiffon_visual_tests
 
-A catalog of scenes that Chiffon renders to images with each platform's real text system and
-headless renderer: Metal on macOS, Direct3D 11 on Windows and wgpu on Linux. Use it to see how a
-change affects rendering, and how rendering differs between platforms.
+A catalog of scenes that Chiffon renders to images using each platform's native text system and
+headless renderer: Metal on macOS, Direct3D 11 on Windows, and wgpu on Linux and FreeBSD. Use it
+to inspect how changes affect rendering and how rendering differs across platforms.
 
-Every scene is a labelled grid in which each cell varies one input, such as a corner radius, a
-font size or a scale factor, over a checkerboard with tick marks on whole device pixels. Each
-scene's description in `src/scenes/` says what correct output looks like, so a reader can tell
-an expected platform difference from a bug.
+Each scene is a labelled grid over a checkerboard, with tick marks at whole device-pixel
+intervals. Each cell varies a single input, such as corner radius, font size or scale factor.
+The scene's description in `src/scenes/` explains the expected output, helping distinguish
+intentional platform differences from rendering bugs.
 
 ## Render the catalog
 
@@ -15,130 +15,120 @@ an expected platform difference from a bug.
 cargo run -p chiffon_visual_tests --features test-support --release --bin render_scenes
 ```
 
-This writes `target/visual-scenes/<os>/<scene>[.<frame>]@<scale>x-<backdrop>.png` for every
-scene at scale factors 1, 1.25, 1.5 and 2 on a light and a dark backdrop, except where a
-scene's variants in `catalog()` leave out images that would repeat others, and a
-`manifest.json` that lists the images with each scene's description and the platform they
-came from. Narrow the run with `--scene NAME`, `--scale FACTOR` and `--backdrop light|dark`,
-each of which may repeat, and choose the directory with `--out DIR`.
+This renders every scene at scale factors 1, 1.25, 1.5 and 2, on both light and dark backdrops.
+Scenes can omit variants in `catalog()` when they would produce redundant images.
 
-## The daily comparison
+The images are written to
+`target/visual-scenes/<os>/<scene>[.<frame>]@<scale>x-<backdrop>.png`.
+A `manifest.json` is also generated, listing the images, their scene descriptions and the
+platform on which they were rendered.
 
-The Visual workflow (`.github/workflows/visual.yml`) runs once a day on `main`, not on pull
-requests or the merge queue. It runs this crate's tests, renders the catalog on Linux, macOS and
-Windows, and uploads each platform's images as a `visual-scenes-<os>` artifact. Then
-`compare_scenes` compares them with a baseline in two ways:
+Use `--scene NAME`, `--scale FACTOR` and `--backdrop light|dark` to limit the output. Each
+option can be specified more than once. Use `--out DIR` to choose the output directory.
 
-- Each platform's images with the same platform's baseline images. Rendering is deterministic,
-  so any pixel that changed by more than 2 in a channel fails.
-- Each pair of platforms with each other. Platforms antialias text differently, so their images
-  never match. Instead, the share of pixels that differ between two platforms by more than 32 in
-  a channel is compared with the same share in the baseline, and fails when it grew by more
-  than 0.1% of the image: a change that made the platforms less alike.
+## Visual workflow
 
-New and removed images are reported without failing. The job summary lists every difference
-along with each platform's commit and runner image, since a runner image update can change
-pixels without any change to Chiffon. The `visual-report` artifact holds `report.json` and the
-baseline, current and difference images behind each comparison failure. Invariant failures
-have a separate `visual-invariants-<os>` artifact with the expected and actual images and,
-when their dimensions match, the difference image.
+The Visual workflow (`.github/workflows/visual.yml`) is scheduled to run daily at 15:30 JST and
+can also be triggered manually. It runs on Linux, FreeBSD, macOS and Windows.
 
-The baseline changes only when someone promotes a run's images. After checking a run's
-differences, start the Visual workflow by hand with `promote_run` set to that run's ID, which
-the run's summary names. Every run uploads the baseline it compared against as its own
-`visual-baseline` artifact, kept for a week, so the baseline lives on as long as the daily run
-keeps running. If every copy has expired, the images of the newest run that passed become the
-baseline, since they matched the baseline of their day; those are kept for 30 days. Before the
-first baseline exists, the workflow saves the images only if every platform passes its tests
-and renders. The job summary and `report.md` say whether the upload succeeded.
+For each platform, the workflow:
 
-To compare two sets of images locally, put each platform's directory under one directory per
-set and run:
+- Runs the test suite with `cargo nextest`, including the invariant tests.
+- Renders the scene catalog.
+- Uploads the rendered images as a `visual-scenes-<os>` artifact, retained for 30 days.
+
+If the job fails and invariant diagnostic images are present, they are uploaded separately as
+a `visual-invariants-<os>` artifact. These images are written under
+`target/tmp/visual_invariants`.
+
+FreeBSD tests and rendering run inside a FreeBSD virtual machine. Generated files are
+synchronized back to the GitHub Actions runner before being uploaded.
+
+The workflow does not currently compare images against a baseline, promote baselines or
+publish a visual comparison site. Download the artifacts to compare the rendered images
+locally.
+
+## Compare scenes
+
+To compare two sets of images locally, arrange each set in a directory containing one
+subdirectory per platform, then run:
 
 ```sh
 cargo run -p chiffon_visual_tests --release --bin compare_scenes -- --baseline DIR --current DIR --out DIR
 ```
 
-`compare_scenes` doesn't need the `test-support` feature, so it builds without Chiffon.
-
-## The site
-
-After each run on main, the Visual workflow publishes a site to GitHub Pages, at
-<https://zed-industries.github.io/gpui/>. It shows:
-
-- The runs whose reports are still kept, with charts of failing findings per run and of how
-  much the platforms differ from each other, averaged over all images.
-- Each run's findings, with the baseline, current and difference images side by side, as a
-  swipe, blinking, or as a difference computed in the browser at a tolerance you choose.
-- An Images browser for the whole suite. Compare selected platforms in the newest run or
-  the baseline, each platform against its baseline, or any two render sets. Show originals,
-  differences, both, swipe or blink. Click an image to inspect a pair, step through the
-  filtered results with the arrows and press Escape to return to the same scroll position.
-
-Use **Highest % changed** to see the largest differences first, relative to image size.
-You can also rank by changed pixel count or maximum channel difference. Click the score
-beside an image to inspect the difference for its worst selected pair. Only identical means
-all selected pairs match at the chosen tolerance. Missing images and size mismatches count
-as differences. The URL includes the query and focused image. The site build writes a
-histogram of maximum channel differences per pair to `data/comparisons.json`, so changing
-tolerance doesn't require downloading the whole suite of PNGs.
-
-`.github/scripts/visual-site.sh` builds the site from the pages in `site/` and the artifacts of
-the runs on main that GitHub still keeps. Older runs keep only their `report.json` once the
-site holds 600 MB of images. To try the pages locally, install Pillow with
-`python3 -m pip install -r .github/scripts/visual-site-requirements.txt` in a virtual
-environment, then run the script with `GH_TOKEN` and
-`GITHUB_REPOSITORY` set, and serve the directory it wrote, for example with
-`python3 -m http.server`.
+The `compare_scenes` binary does not require the `test-support` feature, so it can be built
+without enabling that feature.
 
 ## Invariant tests
 
-`cargo test -p chiffon_visual_tests` checks properties that hold without a reference image. These
-tests are slow, so only the daily Visual workflow runs them in CI:
+The invariant tests check rendering properties that do not require reference images. Run the
+package's test suite locally with:
 
-- Rendering a scene twice gives identical images.
-- Moving a scene by whole device pixels moves its pixels, within a small tolerance for gradient
-  dithering and path rasterization.
-- A scene drawn as a cached view, reusing its paint from the frame before, looks the same as
-  one painted anew.
-- Filling the sprite atlas with large images between two renders of a scene doesn't change it.
+```sh
+cargo test -p chiffon_visual_tests
+```
 
-On a failure, the images and a difference image are written under `target/tmp/visual_invariants`.
+The Visual workflow also runs the test suite, including these invariant tests. They check that:
 
-`tests/fonts.rs` checks that the bundled fonts cover every script sample, and that characters
-they don't cover draw with the tofu font described below. `tests/compare.rs` tests
-`compare_scenes`'s comparison on small generated images.
+- Rendering a scene twice produces identical images.
+- Translating a scene by whole device-pixel increments translates its pixels accordingly,
+  within a small tolerance for gradient dithering and path rasterization.
+- Rendering a scene through a cached view, reusing its paint from the previous frame, produces
+  the same result as painting it again.
+- Filling the sprite atlas with large images between two renders of a scene does not change
+  the result.
+
+If an invariant fails, the test writes the rendered images and a difference image to
+`target/tmp/visual_invariants`.
+
+`tests/fonts.rs` checks that the bundled fonts cover every script sample and that characters
+not covered by them are rendered with the tofu font described below.
+`tests/compare.rs` tests the image comparison performed by `compare_scenes` using small
+generated images.
 
 ## Fonts
 
-Scenes draw text only with fonts in the repository: IBM Plex Sans and Lilex from
-`assets/fonts`, the `GpuiTest*` fonts from `crates/chiffon/test_fonts`, and, in `fonts/`, the
-Noto fonts for Arabic, Hebrew, Devanagari and CJK text (see `fonts/noto/README.md`). Native
-text falls back through the Noto fonts to `GpuiVisualTofu`, which draws every character
-as a crossed box. A character no bundled font covers therefore shows as that box instead of in
-whatever font the machine has. `fonts/make_tofu_font.py` generates the tofu font.
+Scenes use only fonts bundled with the repository:
 
-SVG text uses the same registered fonts as native text. The `sprites` scene lists Lilex
-after IBM Plex Sans in `font-family` so `│` (U+2502) falls back to Lilex rather than a
-system font. Its two `Å│Å` samples should be identical.
+- IBM Plex Sans and Lilex from `assets/fonts`.
+- The `GpuiTest*` fonts from `crates/chiffon/test_fonts`.
+- Noto fonts for Arabic, Hebrew, Devanagari and CJK text from `fonts/` (see
+  `fonts/noto/README.md`).
 
-The CJK font is 16 MB, so it isn't in the repository. Download it once before rendering or
-running the tests:
+Native text uses these fonts as fallbacks, ending with `GpuiVisualTofu`. The tofu font draws
+every character as a crossed box, so characters not covered by the bundled fonts appear as
+boxes instead of falling back to fonts installed on the host system.
+The tofu font is generated by `fonts/make_tofu_font.py`.
+
+SVG text uses the same registered fonts as native text. The `sprites` scene lists Lilex after
+IBM Plex Sans in its `font-family` so that `│` (U+2502) falls back to Lilex rather than a
+system font. Its two `Å│Å` samples should therefore look identical.
+
+The CJK font is 16 MB and is not stored in the repository. Download it once before rendering
+scenes or running the tests:
 
 ```sh
 bash crates/chiffon_visual_tests/fonts/fetch-cjk-font.sh
 ```
 
-The script fetches the unmodified file from a pinned commit of noto-cjk and checks its SHA-256.
-Without it, rendering and the tests fail with a message naming the script.
+The script downloads the unmodified file from a pinned commit of noto-cjk and verifies its
+SHA-256 checksum. If the font is missing, rendering and the tests fail with an error message
+that identifies the script.
 
 ## Adding a scene
 
-Add a function returning a `SceneSpec` to the module in `src/scenes/` it fits, and list it in
-`catalog()` in `src/scenes.rs`. A scene renders at every scale factor on both backdrops unless
-its `Variants` there say otherwise. Leave out the dark backdrop for scenes that draw only
-shapes, which blend the same way on both, and keep it for text, whose contrast depends on its
-color. Use only the bundled fonts, images generated or decoded from bytes in the crate, and no network or
-system resources, so that every machine renders the scene alike. Give the scene several
-`Frame`s to capture interaction states or animation steps, driven by real input events and the
-test scheduler's clock.
+Add a function that returns a `SceneSpec` to the appropriate module in `src/scenes/`, then
+register it in `catalog()` in `src/scenes.rs`.
+
+By default, a scene is rendered at every scale factor on both backdrops. Use `Variants` in
+`catalog()` to omit redundant variants. For example, scenes that draw only shapes can omit the
+dark backdrop because their appearance does not depend on text contrast. Keep both backdrops
+for scenes containing text.
+
+Use only bundled fonts, images generated or decoded from bytes in the crate, and other
+resources that do not depend on the network or host system. This keeps rendering independent
+of machine-specific resources while allowing expected differences between platforms.
+
+Give each scene several `Frame`s to capture interaction states or animation steps. Drive these
+frames using real input events and the test scheduler's clock.

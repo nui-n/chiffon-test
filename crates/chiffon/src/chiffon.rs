@@ -145,8 +145,8 @@ pub use app::SystemWindowTabController;
 pub use app::VisualTestAppContext;
 pub use app::{
     AnyDrag, AnyEntity, AnyTooltip, AnyWeakEntity, App, AppAccessError, Application,
-    ApplicationHandle, AsyncApp, AsyncWindowContext, Context, CursorHideMode, Entity, EntityId,
-    ExternalDragPayloadSource, GpuiBorrow, InputPreference, KeystrokeEvent, QuitMode,
+    ApplicationHandle, AsyncApp, AsyncWindowContext, ChiffonBorrow, Context, CursorHideMode,
+    Entity, EntityId, ExternalDragPayloadSource, InputPreference, KeystrokeEvent, QuitMode,
     SHUTDOWN_TIMEOUT, WeakEntity,
 };
 #[cfg(feature = "bench-support")]

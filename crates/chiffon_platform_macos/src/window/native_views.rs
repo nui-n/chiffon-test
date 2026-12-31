@@ -191,7 +191,7 @@ impl NativeViews {
         if responder.is_null() || responder == native_window {
             InputHolder::Window
         } else if responder == chiffon_view {
-            InputHolder::GpuiView
+            InputHolder::ChiffonView
         } else if let Some(id) = self.containing(responder) {
             InputHolder::NativeView(id)
         } else {
@@ -576,7 +576,7 @@ enum InputHolder {
     /// The window itself, which has it when no view does.
     Window,
     /// The view Chiffon draws its own content in.
-    GpuiView,
+    ChiffonView,
     /// An attached native view, or a view inside it.
     NativeView(NativeViewId),
     /// A view Chiffon didn't attach, such as a control the app or AppKit put in
@@ -598,7 +598,7 @@ struct FocusedNativeView {
 /// A view keyboard input is moved to so that it matches Chiffon's focus.
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum InputTarget {
-    GpuiView,
+    ChiffonView,
     NativeView(NativeViewId),
 }
 
@@ -616,7 +616,7 @@ fn input_target_for_focus(
         }) => (InputTarget::NativeView(id), InputHolder::NativeView(id)),
         // A hidden view can't take keyboard input until it is shown, and a view
         // that declined it would only decline again.
-        Some(_) | None => (InputTarget::GpuiView, InputHolder::GpuiView),
+        Some(_) | None => (InputTarget::ChiffonView, InputHolder::ChiffonView),
     };
     (current != InputHolder::Other && current != holder).then_some(target)
 }
@@ -641,7 +641,7 @@ fn may_take_input(
         // straight back would make the native view lose and regain keyboard
         // input, so it is refused. A press that moves Chiffon's focus does so
         // first, and is accepted.
-        InputHolder::GpuiView => !matches!(
+        InputHolder::ChiffonView => !matches!(
             focused,
             Some(FocusedNativeView { id, shown: true, .. }) if current == InputHolder::NativeView(id)
         ),
@@ -711,7 +711,7 @@ fn request_first_responder_for_focus(window_state: &Rc<Mutex<MacWindowState>>) -
                     Some(attached) => Some(attached.view.clone()),
                     None => return false,
                 },
-                Some(InputTarget::GpuiView) => None,
+                Some(InputTarget::ChiffonView) => None,
                 None => return false,
             };
             (native_window, target.ok_or(chiffon_view))
@@ -1514,24 +1514,24 @@ mod tests {
 
     #[test]
     fn keyboard_input_follows_chiffon_focus_except_from_views_chiffon_did_not_attach() {
-        use InputHolder::{GpuiView, NativeView, Other, Window};
+        use InputHolder::{ChiffonView, NativeView, Other, Window};
         let shown = focused(1, true);
         let hidden = focused(1, false);
         let to_view = Some(InputTarget::NativeView(id(1)));
-        let to_chiffon = Some(InputTarget::GpuiView);
+        let to_chiffon = Some(InputTarget::ChiffonView);
         for (focused, current, moves_to) in [
             // Focusing a native view gives it keyboard input, wherever that was.
-            (shown, GpuiView, to_view),
+            (shown, ChiffonView, to_view),
             (shown, Window, to_view),
             (shown, NativeView(id(2)), to_view),
             (shown, NativeView(id(1)), None),
             // Focusing Chiffon's own content takes it back.
             (None, NativeView(id(1)), to_chiffon),
             (None, Window, to_chiffon),
-            (None, GpuiView, None),
+            (None, ChiffonView, None),
             // So does hiding the focused view.
             (hidden, NativeView(id(1)), to_chiffon),
-            (hidden, GpuiView, None),
+            (hidden, ChiffonView, None),
             // A control Chiffon knows nothing about keeps it either way.
             (shown, Other, None),
             (None, Other, None),
@@ -1546,31 +1546,31 @@ mod tests {
 
     #[test]
     fn views_take_keyboard_input_only_when_chiffon_focus_a_click_or_voice_over_allows() {
-        use InputHolder::{GpuiView, NativeView, Other};
+        use InputHolder::{ChiffonView, NativeView, Other};
         let (view, view_2) = (NativeView(id(1)), NativeView(id(2)));
         let (shown, hidden) = (focused(1, true), focused(1, false));
         let (click, click_2) = (Some(id(1)), Some(id(2)));
 
         // A page asking on its own is refused, as is a view other than the one
         // Chiffon focused or the one being clicked.
-        assert!(!may_take_input(view, GpuiView, None, None, false));
-        assert!(!may_take_input(view_2, GpuiView, shown, None, false));
-        assert!(!may_take_input(view, GpuiView, None, click_2, false));
+        assert!(!may_take_input(view, ChiffonView, None, None, false));
+        assert!(!may_take_input(view_2, ChiffonView, shown, None, false));
+        assert!(!may_take_input(view, ChiffonView, None, click_2, false));
         // Chiffon's focus allows it, even before the view is shown. So do a click
         // on the view and VoiceOver's cursor.
-        assert!(may_take_input(view, GpuiView, shown, None, false));
-        assert!(may_take_input(view, GpuiView, hidden, None, false));
-        assert!(may_take_input(view, GpuiView, None, click, false));
-        assert!(may_take_input(view, GpuiView, None, None, true));
+        assert!(may_take_input(view, ChiffonView, shown, None, false));
+        assert!(may_take_input(view, ChiffonView, hidden, None, false));
+        assert!(may_take_input(view, ChiffonView, None, click, false));
+        assert!(may_take_input(view, ChiffonView, None, None, true));
 
         // AppKit offers the Chiffon view every press inside it, which is refused
         // while the focused native view is shown and has keyboard input.
-        assert!(!may_take_input(GpuiView, view, shown, None, false));
+        assert!(!may_take_input(ChiffonView, view, shown, None, false));
         // It is accepted once Chiffon's focus has left the view, while the view is
         // being hidden, and from a view that isn't the focused one.
-        assert!(may_take_input(GpuiView, view, None, None, false));
-        assert!(may_take_input(GpuiView, view, hidden, None, false));
-        assert!(may_take_input(GpuiView, view_2, shown, None, false));
+        assert!(may_take_input(ChiffonView, view, None, None, false));
+        assert!(may_take_input(ChiffonView, view, hidden, None, false));
+        assert!(may_take_input(ChiffonView, view_2, shown, None, false));
 
         // A control Chiffon did not attach takes it freely.
         assert!(may_take_input(Other, view, shown, None, false));
@@ -1578,7 +1578,7 @@ mod tests {
 
     #[test]
     fn a_view_that_declines_keyboard_input_leaves_it_with_the_chiffon_view() {
-        use InputHolder::{GpuiView, NativeView, Window};
+        use InputHolder::{ChiffonView, NativeView, Window};
         let declined = Some(FocusedNativeView {
             id: id(1),
             shown: true,
@@ -1588,13 +1588,13 @@ mod tests {
         // declines it. Asking the view again would never end.
         assert_eq!(
             input_target_for_focus(declined, Window),
-            Some(InputTarget::GpuiView)
+            Some(InputTarget::ChiffonView)
         );
-        assert_eq!(input_target_for_focus(declined, GpuiView), None);
+        assert_eq!(input_target_for_focus(declined, ChiffonView), None);
         // The view can still take keyboard input itself, such as on a click.
         assert!(may_take_input(
             NativeView(id(1)),
-            GpuiView,
+            ChiffonView,
             declined,
             Some(id(1)),
             false

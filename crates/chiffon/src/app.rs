@@ -3679,11 +3679,11 @@ impl HttpClient for NullHttpClient {
 }
 
 /// A mutable reference to an entity owned by Chiffon
-pub struct GpuiBorrow<'a, T> {
+pub struct ChiffonBorrow<'a, T> {
     guard: DropGuard<(Lease<T>, &'a mut App), fn((Lease<T>, &'a mut App))>,
 }
 
-impl<'a, T: 'static> GpuiBorrow<'a, T> {
+impl<'a, T: 'static> ChiffonBorrow<'a, T> {
     fn new(inner: &Entity<T>, app: &'a mut App) -> Self {
         app.start_update();
         let lease = app.entities.lease(inner);
@@ -3697,19 +3697,19 @@ impl<'a, T: 'static> GpuiBorrow<'a, T> {
     }
 }
 
-impl<'a, T: 'static> std::borrow::Borrow<T> for GpuiBorrow<'a, T> {
+impl<'a, T: 'static> std::borrow::Borrow<T> for ChiffonBorrow<'a, T> {
     fn borrow(&self) -> &T {
         &self.guard.0
     }
 }
 
-impl<'a, T: 'static> std::borrow::BorrowMut<T> for GpuiBorrow<'a, T> {
+impl<'a, T: 'static> std::borrow::BorrowMut<T> for ChiffonBorrow<'a, T> {
     fn borrow_mut(&mut self) -> &mut T {
         &mut self.guard.0
     }
 }
 
-impl<'a, T: 'static> std::ops::Deref for GpuiBorrow<'a, T> {
+impl<'a, T: 'static> std::ops::Deref for ChiffonBorrow<'a, T> {
     type Target = T;
 
     fn deref(&self) -> &Self::Target {
@@ -3717,7 +3717,7 @@ impl<'a, T: 'static> std::ops::Deref for GpuiBorrow<'a, T> {
     }
 }
 
-impl<'a, T: 'static> std::ops::DerefMut for GpuiBorrow<'a, T> {
+impl<'a, T: 'static> std::ops::DerefMut for ChiffonBorrow<'a, T> {
     fn deref_mut(&mut self) -> &mut T {
         &mut self.guard.0
     }

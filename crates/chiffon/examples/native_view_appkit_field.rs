@@ -39,7 +39,7 @@ mod example {
     enum KeyboardInput {
         AppKitField,
         Page,
-        Gpui,
+        Chiffon,
     }
 
     struct Example {
@@ -134,7 +134,7 @@ mod example {
                 web_view,
                 web_view_object,
                 appkit_field,
-                keyboard_input: KeyboardInput::Gpui,
+                keyboard_input: KeyboardInput::Chiffon,
                 _watch: watch,
             }
         }
@@ -164,7 +164,7 @@ mod example {
                 } else if inside(&self.web_view_object) {
                     KeyboardInput::Page
                 } else {
-                    KeyboardInput::Gpui
+                    KeyboardInput::Chiffon
                 }
             }
         }
@@ -175,7 +175,7 @@ mod example {
             let keyboard_input = match self.keyboard_input {
                 KeyboardInput::AppKitField => "the AppKit field",
                 KeyboardInput::Page => "the page",
-                KeyboardInput::Gpui => "Chiffon",
+                KeyboardInput::Chiffon => "Chiffon",
             };
             div()
                 .size_full()

@@ -25,6 +25,18 @@ Prior consultation is also recommended for seemingly minor changes that could ha
 
 ---
 
+## Pull Requests
+
+### Affected Crates
+
+List the crates targeted by the changes in the PR description.
+
+There is no need to list every related crate or crate indirectly affected by the changes. Include only the crates that are directly targeted by the changes.
+
+If the changes do not target any specific crate, indicate that instead.
+
+---
+
 ## Changes Unlikely to Be Accepted
 
 The following types of changes are generally unlikely to be accepted:

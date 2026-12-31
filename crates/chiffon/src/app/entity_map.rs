@@ -1,4 +1,4 @@
-use crate::{App, AppContext, GpuiBorrow, Window, WindowContext, seal::Sealed};
+use crate::{App, AppContext, ChiffonBorrow, Window, WindowContext, seal::Sealed};
 use anyhow::{Context as _, Result};
 #[cfg(any(test, chiffon_leak_detection))]
 use chiffon_util::collections::FxHashMap;
@@ -593,8 +593,11 @@ impl<T: 'static> Entity<T> {
     /// }
     /// ```
     #[inline]
-    pub fn as_mut<'a, C: std::borrow::BorrowMut<App>>(&self, cx: &'a mut C) -> GpuiBorrow<'a, T> {
-        GpuiBorrow::new(self, cx.borrow_mut())
+    pub fn as_mut<'a, C: std::borrow::BorrowMut<App>>(
+        &self,
+        cx: &'a mut C,
+    ) -> ChiffonBorrow<'a, T> {
+        ChiffonBorrow::new(self, cx.borrow_mut())
     }
 
     /// Updates the entity referenced by this handle with the given function.

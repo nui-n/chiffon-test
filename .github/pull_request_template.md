@@ -1,10 +1,21 @@
-<!-- Title: see "Pull request titles" in CONTRIBUTING.md,
-     e.g. `chiffon_platform_macos: End IME composition on mouse down`. -->
+<!-- Title: Use a concise title describing the changes.
+     See "Pull Requests" in CONTRIBUTING.md for additional guidelines. -->
+
+## Related Issues
+
+<!-- Link related issues, if any.
+     Use "Closes #123" or "Fixes #123" for each issue resolved.
+     Use `None` if there are no related issues. -->
 
 ## Overview
 
 <!-- Briefly explain the background, purpose, and overall summary of this pull request.
      Describe what problem it addresses, how it solves it, and why the change matters. -->
+
+## Affected Crates
+
+<!-- List the crates directly targeted by the changes.
+     Use `None` if the changes do not target any specific crate. -->
 
 ## Changes
 
@@ -13,20 +24,15 @@
 
 ## Testing
 
-<!-- Describe the tests performed, including manual testing and relevant platforms.
-     Explain how reviewers can verify the changes, including setup and steps.
-     List automated tests run and any testing gaps. -->
+<!-- Describe the tests performed, including commands, manual testing, and relevant platforms.
+     Mention any testing gaps. -->
 
-- [ ] `cargo check`
-- [ ] `cargo test`
+- [ ] Compilation checks (`cargo check`)
+- [ ] Automated tests (`cargo test`, `cargo nextest run`, etc.)
+- [ ] Manual testing
 
 ## Self-review
 
 - [ ] The changes follow Chiffon's design principles.
 - [ ] Relevant documentation and examples have been updated, if necessary.
 - [ ] Public API changes have been discussed with the maintainers before implementation, if applicable.
-
-## Related Issues
-
-<!-- Link related issues, if any.
-     Use "Closes #123" or "Fixes #123" for each issue resolved. -->
