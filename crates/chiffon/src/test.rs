@@ -12,7 +12,7 @@
 //! ## Example
 //!
 //! ```
-//! use gpui;
+//! use chiffon;
 //!
 //! #[chiffon::test]
 //! async fn test_example(cx: &TestAppContext) {
