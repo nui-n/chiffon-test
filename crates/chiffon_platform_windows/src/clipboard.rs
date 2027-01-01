@@ -673,7 +673,7 @@ mod tests {
         }
         let image = Image::from_bytes(
             ImageFormat::PNG,
-            include_bytes!("../../chiffon/examples/image/app-icon.png").to_vec(),
+            include_bytes!("../../../assets/image/app-icon.png").to_vec(),
         );
         write_to_clipboard(ClipboardItem::new_string("before".into()));
         write_to_clipboard(ClipboardItem::new_image(&image));
