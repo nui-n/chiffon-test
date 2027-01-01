@@ -648,7 +648,7 @@ impl WindowsWindowInner {
             PostMessageW(
                 Some(self.hwnd),
                 WM_CHIFFON_SHOW_WINDOW_MENU,
-                WPARAM(self.resources.validation_number),WM_Chiffon
+                WPARAM(self.resources.validation_number),
                 screen_position,
             )
         }
