@@ -916,7 +916,6 @@ dependencies = [
  "libc",
  "libtest-mimic",
  "log",
- "lyon_extra",
  "lyon_path",
  "num_cpus",
  "objc2 0.6.5",
@@ -3291,16 +3290,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0fae87c125b03c1d2c0150c90365d7d6bcc53fb73a9acaef207d2d065860f062"
 dependencies = [
  "imgref",
-]
-
-[[package]]
-name = "lyon_extra"
-version = "1.1.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7755f08423275157ad1680aaecc9ccb7e0cc633da3240fea2d1522935cc15c72"
-dependencies = [
- "lyon_path",
- "thiserror 2.0.28",
 ]
 
 [[package]]

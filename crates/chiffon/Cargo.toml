@@ -200,7 +200,6 @@ chiffon_platform = { workspace = true, features = [
     "x11",
 ] }
 chiffon_util.workspace = true
-lyon_extra = "1.1.0"
 rand = { workspace = true, default-features = true }
 static_assertions = "1.1"
 chiffon_scheduler = { workspace = true, features = ["test-support"] }
@@ -214,7 +213,7 @@ proptest.workspace = true
 objc2.workspace = true
 
 [package.metadata.cargo-shear]
-ignored = ["getrandom", "objc2", "objc2-metal"]
+ignored = ["chiffon_platform", "objc2", "objc2-metal"]
 
 
 [[test]]
