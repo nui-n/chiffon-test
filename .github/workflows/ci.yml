@@ -10,16 +10,16 @@ permissions:
 
 jobs:
   common:
-    uses: ./.github/ci-common.yml
+    uses: ./.github/workflows/ci-common.yml
 
   linux:
-    uses: ./.github/ci-linux.yml
+    uses: ./.github/workflows/ci-linux.yml
 
   freebsd:
-    uses: ./.github/ci-freebsd.yml
+    uses: ./.github/workflows/ci-freebsd.yml
 
   macos:
-    uses: ./.github/ci-macos.yml
+    uses: ./.github/workflows/ci-macos.yml
 
   windows:
-    uses: ./.github/ci-windows.yml
+    uses: ./.github/workflows/ci-windows.yml
