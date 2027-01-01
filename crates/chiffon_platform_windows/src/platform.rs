@@ -44,9 +44,9 @@ use crate::display::WindowsDisplay;
 use crate::graphics::{GraphicsSession, WINDOWING_REQUIRES_D3D11, WindowGraphics};
 use crate::keyboard::WindowsKeyboardLayout;
 use crate::messages::{
-    WM_Chiffon_DOCK_MENU_ACTION, WM_Chiffon_FORCE_UPDATE_WINDOW, WM_Chiffon_GPU_DEVICE_LOST,
-    WM_Chiffon_KEYBOARD_LAYOUT_CHANGED, WM_Chiffon_REFRESH_CURSOR,
-    WM_Chiffon_TASK_DISPATCHED_ON_MAIN_THREAD,
+    WM_CHIFFON_DOCK_MENU_ACTION, WM_CHIFFON_FORCE_UPDATE_WINDOW, WM_CHIFFON_GPU_DEVICE_LOST,
+    WM_CHIFFON_KEYBOARD_LAYOUT_CHANGED, WM_CHIFFON_REFRESH_CURSOR,
+    WM_CHIFFON_TASK_DISPATCHED_ON_MAIN_THREAD,
 };
 use crate::system_notifications::SystemNotificationState;
 use crate::util::{OleApartment, get_window_long, load_cursor, set_window_long, system_appearance};
@@ -338,7 +338,7 @@ impl WindowsPlatform {
         unsafe {
             PostMessageW(
                 Some(self.handle),
-                WM_Chiffon_REFRESH_CURSOR,
+                WM_CHIFFON_REFRESH_CURSOR,
                 WPARAM(self.inner.validation_number),
                 LPARAM(0),
             )
@@ -401,7 +401,7 @@ impl WindowsPlatform {
             unsafe {
                 SendMessageW(
                     platform_window.as_raw(),
-                    WM_Chiffon_GPU_DEVICE_LOST,
+                    WM_CHIFFON_GPU_DEVICE_LOST,
                     Some(validation_number),
                     Some(LPARAM(std::ptr::from_ref(recovered) as isize)),
                 );
@@ -410,7 +410,7 @@ impl WindowsPlatform {
             unsafe {
                 SendMessageW(
                     platform_window.as_raw(),
-                    WM_Chiffon_FORCE_UPDATE_WINDOW,
+                    WM_CHIFFON_FORCE_UPDATE_WINDOW,
                     Some(validation_number),
                     None,
                 );
@@ -1134,7 +1134,7 @@ impl Platform for WindowsPlatform {
         unsafe {
             PostMessageW(
                 Some(self.handle),
-                WM_Chiffon_DOCK_MENU_ACTION,
+                WM_CHIFFON_DOCK_MENU_ACTION,
                 WPARAM(self.inner.validation_number),
                 LPARAM(action as isize),
             )
@@ -1258,12 +1258,12 @@ impl WindowsPlatformInner {
         lparam: LPARAM,
     ) -> LRESULT {
         let handled = match msg {
-            WM_Chiffon_REFRESH_CURSOR
-            | WM_Chiffon_TASK_DISPATCHED_ON_MAIN_THREAD
-            | WM_Chiffon_DOCK_MENU_ACTION
-            | WM_Chiffon_KEYBOARD_LAYOUT_CHANGED => self.handle_chiffon_events(msg, wparam, lparam),
+            WM_CHIFFON_REFRESH_CURSOR
+            | WM_CHIFFON_TASK_DISPATCHED_ON_MAIN_THREAD
+            | WM_CHIFFON_DOCK_MENU_ACTION
+            | WM_CHIFFON_KEYBOARD_LAYOUT_CHANGED => self.handle_chiffon_events(msg, wparam, lparam),
             #[cfg(feature = "d3d11")]
-            WM_Chiffon_FORCE_UPDATE_WINDOW | WM_Chiffon_GPU_DEVICE_LOST => {
+            WM_CHIFFON_FORCE_UPDATE_WINDOW | WM_CHIFFON_GPU_DEVICE_LOST => {
                 self.handle_chiffon_events(msg, wparam, lparam)
             }
             WM_POWERBROADCAST => self.handle_power_broadcast(wparam, lparam),
@@ -1286,23 +1286,23 @@ impl WindowsPlatformInner {
         }
         match message {
             #[cfg(feature = "d3d11")]
-            WM_Chiffon_FORCE_UPDATE_WINDOW => {
+            WM_CHIFFON_FORCE_UPDATE_WINDOW => {
                 self.broadcast_recovery_message(message, lparam);
                 Some(0)
             }
-            WM_Chiffon_REFRESH_CURSOR => {
+            WM_CHIFFON_REFRESH_CURSOR => {
                 self.refresh_cursor();
                 Some(0)
             }
-            WM_Chiffon_TASK_DISPATCHED_ON_MAIN_THREAD => {
+            WM_CHIFFON_TASK_DISPATCHED_ON_MAIN_THREAD => {
                 self.foreground
                     .handle_wake(Duration::from_millis(10), || self.pump_paint_and_input());
                 Some(0)
             }
-            WM_Chiffon_DOCK_MENU_ACTION => self.handle_dock_action_event(lparam.0 as _),
-            WM_Chiffon_KEYBOARD_LAYOUT_CHANGED => self.handle_keyboard_layout_change(),
+            WM_CHIFFON_DOCK_MENU_ACTION => self.handle_dock_action_event(lparam.0 as _),
+            WM_CHIFFON_KEYBOARD_LAYOUT_CHANGED => self.handle_keyboard_layout_change(),
             #[cfg(feature = "d3d11")]
-            WM_Chiffon_GPU_DEVICE_LOST => self.handle_device_lost(lparam),
+            WM_CHIFFON_GPU_DEVICE_LOST => self.handle_device_lost(lparam),
             _ => unreachable!(),
         }
     }
@@ -1535,7 +1535,7 @@ impl WindowsPlatformInner {
         self.state
             .graphics
             .replace(Some(WindowGraphics::D3D11(graphics.clone())));
-        self.broadcast_recovery_message(WM_Chiffon_GPU_DEVICE_LOST, lparam);
+        self.broadcast_recovery_message(WM_CHIFFON_GPU_DEVICE_LOST, lparam);
         Some(0)
     }
 
@@ -1952,7 +1952,7 @@ mod tests {
 
     #[test]
     fn foreground_wakes_coalesce_across_resize_and_repost_after_yield() -> anyhow::Result<()> {
-        use crate::messages::WM_Chiffon_TASK_DISPATCHED_ON_MAIN_THREAD as WAKE;
+        use crate::messages::WM_CHIFFON_TASK_DISPATCHED_ON_MAIN_THREAD as WAKE;
         use std::{cell::Cell, rc::Rc, time::Duration};
         use windows::Win32::UI::WindowsAndMessaging::{
             DispatchMessageW, MSG, PM_REMOVE, PeekMessageW,

@@ -21,11 +21,11 @@ use crate::display::WindowsDisplay;
 use crate::graphics::GraphicsSession;
 use crate::keyboard::{current_capslock, current_modifiers, parse_normal_key};
 #[cfg(feature = "d3d11")]
-use crate::messages::WM_Chiffon_GPU_DEVICE_LOST;
+use crate::messages::WM_CHIFFON_GPU_DEVICE_LOST;
 use crate::messages::{
-    WM_Chiffon_FORCE_UPDATE_WINDOW, WM_Chiffon_KEYBOARD_LAYOUT_CHANGED,
-    WM_Chiffon_PRESENTABILITY_CHANGED, WM_Chiffon_SHOW_WINDOW_MENU, WM_Chiffon_START_EXTERNAL_DRAG,
-    WM_Chiffon_START_WINDOW_DRAG,
+    WM_CHIFFON_FORCE_UPDATE_WINDOW, WM_CHIFFON_KEYBOARD_LAYOUT_CHANGED,
+    WM_CHIFFON_PRESENTABILITY_CHANGED, WM_CHIFFON_SHOW_WINDOW_MENU, WM_CHIFFON_START_EXTERNAL_DRAG,
+    WM_CHIFFON_START_WINDOW_DRAG,
 };
 use crate::system_settings::WheelScrollAmount;
 use crate::util::{HiLoWord, logical_point};
@@ -165,15 +165,15 @@ impl WindowsWindowInner {
             WM_SHOWWINDOW => self.handle_window_visibility_changed(handle, wparam),
             DM_POINTERHITTEST => self.handle_dm_pointer_hit_test(wparam),
             WM_GETOBJECT => self.handle_wm_getobject(wparam, lparam),
-            WM_Chiffon_PRESENTABILITY_CHANGED => self.handle_presentability_changed(wparam),
-            WM_Chiffon_FORCE_UPDATE_WINDOW
-            | WM_Chiffon_SHOW_WINDOW_MENU
-            | WM_Chiffon_START_WINDOW_DRAG
-            | WM_Chiffon_START_EXTERNAL_DRAG => {
+            WM_CHIFFON_PRESENTABILITY_CHANGED => self.handle_presentability_changed(wparam),
+            WM_CHIFFON_FORCE_UPDATE_WINDOW
+            | WM_CHIFFON_SHOW_WINDOW_MENU
+            | WM_CHIFFON_START_WINDOW_DRAG
+            | WM_CHIFFON_START_EXTERNAL_DRAG => {
                 self.handle_chiffon_events(handle, msg, wparam, lparam)
             }
             #[cfg(feature = "d3d11")]
-            WM_Chiffon_GPU_DEVICE_LOST => self.handle_chiffon_events(handle, msg, wparam, lparam),
+            WM_CHIFFON_GPU_DEVICE_LOST => self.handle_chiffon_events(handle, msg, wparam, lparam),
             _ => None,
         }
     }
@@ -1462,7 +1462,7 @@ impl WindowsWindowInner {
         unsafe {
             PostMessageW(
                 Some(self.resources.platform_window_handle),
-                WM_Chiffon_KEYBOARD_LAYOUT_CHANGED,
+                WM_CHIFFON_KEYBOARD_LAYOUT_CHANGED,
                 WPARAM(self.resources.validation_number),
                 LPARAM(0),
             )
@@ -1530,15 +1530,15 @@ impl WindowsWindowInner {
             return None;
         }
         match message {
-            WM_Chiffon_FORCE_UPDATE_WINDOW => self.draw_window(handle, true),
+            WM_CHIFFON_FORCE_UPDATE_WINDOW => self.draw_window(handle, true),
             #[cfg(feature = "d3d11")]
-            WM_Chiffon_GPU_DEVICE_LOST => self.handle_device_lost(lparam),
-            WM_Chiffon_START_EXTERNAL_DRAG => self.handle_start_external_drag(handle),
-            WM_Chiffon_START_WINDOW_DRAG => {
+            WM_CHIFFON_GPU_DEVICE_LOST => self.handle_device_lost(lparam),
+            WM_CHIFFON_START_EXTERNAL_DRAG => self.handle_start_external_drag(handle),
+            WM_CHIFFON_START_WINDOW_DRAG => {
                 self.start_window_drag(handle, lparam.0 as u32);
                 Some(0)
             }
-            WM_Chiffon_SHOW_WINDOW_MENU => {
+            WM_CHIFFON_SHOW_WINDOW_MENU => {
                 self.show_system_menu(handle, lparam);
                 Some(0)
             }
@@ -1656,7 +1656,7 @@ impl WindowsWindowInner {
             panic!("Device lost: {err}");
         }
         // Make sure the first `draw_window` after recovery (whether it comes
-        // from the forced WM_Chiffon_FORCE_UPDATE_WINDOW or a stray WM_PAINT in
+        // from the forced WM_CHIFFON_FORCE_UPDATE_WINDOW or a stray WM_PAINT in
         // between) is treated as a forced render so it both clears
         // `skip_draws` and bypasses the view cache.
         self.state.force_render_pending.set(true);

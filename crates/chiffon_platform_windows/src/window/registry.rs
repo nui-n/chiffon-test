@@ -18,7 +18,7 @@ use windows::Win32::{
     UI::WindowsAndMessaging::{EnumThreadWindows, IsWindowVisible, PostMessageW},
 };
 
-use crate::messages::WM_Chiffon_PRESENTABILITY_CHANGED;
+use crate::messages::WM_CHIFFON_PRESENTABILITY_CHANGED;
 use crate::vsync_worker::VsyncWorker;
 use crate::window::{WindowsWindowInner, is_cloaked, is_shown_and_not_minimized};
 use crate::wrapper::SafeHwnd;
@@ -227,7 +227,7 @@ impl VsyncWindows {
                 unsafe {
                     PostMessageW(
                         Some(hwnd),
-                        WM_Chiffon_PRESENTABILITY_CHANGED,
+                        WM_CHIFFON_PRESENTABILITY_CHANGED,
                         WPARAM(self.validation_number),
                         LPARAM(0),
                     )

@@ -42,7 +42,7 @@ use crate::display::{
 use crate::graphics::{GraphicsRenderer, WindowGraphics};
 use crate::keyboard::{current_capslock, current_modifiers};
 use crate::messages::{
-    WM_Chiffon_SHOW_WINDOW_MENU, WM_Chiffon_START_EXTERNAL_DRAG, WM_Chiffon_START_WINDOW_DRAG,
+    WM_CHIFFON_SHOW_WINDOW_MENU, WM_CHIFFON_START_EXTERNAL_DRAG, WM_CHIFFON_START_WINDOW_DRAG,
 };
 use crate::platform::WindowsPlatformInner;
 use crate::system_settings::WindowsSystemSettings;
@@ -203,7 +203,7 @@ struct WindowsWindowState {
     a11y: A11yState,
     mouse_position: Cell<Point<Pixels>>,
     /// The `CF_HDROP` data of a drag that `start_external_drag` accepted, waiting for
-    /// `WM_Chiffon_START_EXTERNAL_DRAG` to start the OS drag outside of Chiffon's update.
+    /// `WM_CHIFFON_START_EXTERNAL_DRAG` to start the OS drag outside of Chiffon's update.
     pending_external_drag: RefCell<Option<Owned<HGLOBAL>>>,
 }
 
@@ -633,7 +633,7 @@ impl WindowsWindowInner {
         unsafe {
             PostMessageW(
                 Some(self.hwnd),
-                WM_Chiffon_START_WINDOW_DRAG,
+                WM_CHIFFON_START_WINDOW_DRAG,
                 WPARAM(self.resources.validation_number),
                 LPARAM(hit as isize),
             )
@@ -647,8 +647,8 @@ impl WindowsWindowInner {
         unsafe {
             PostMessageW(
                 Some(self.hwnd),
-                WM_Chiffon_SHOW_WINDOW_MENU,
-                WPARAM(self.resources.validation_number),
+                WM_CHIFFON_SHOW_WINDOW_MENU,
+                WPARAM(self.resources.validation_number),WM_Chiffon
                 screen_position,
             )
         }
@@ -1630,7 +1630,7 @@ impl PlatformWindow for WindowsWindow {
         let posted = unsafe {
             PostMessageW(
                 Some(self.hwnd),
-                WM_Chiffon_START_EXTERNAL_DRAG,
+                WM_CHIFFON_START_EXTERNAL_DRAG,
                 WPARAM(self.resources.validation_number),
                 LPARAM(0),
             )
@@ -2826,7 +2826,7 @@ mod tests {
 
     #[test]
     fn a_forced_frame_during_a_synchronous_chiffon_draw_is_retried() -> anyhow::Result<()> {
-        use crate::messages::WM_Chiffon_FORCE_UPDATE_WINDOW;
+        use crate::messages::WM_CHIFFON_FORCE_UPDATE_WINDOW;
         use chiffon::{AppContext, WindowBounds};
         use std::rc::Rc;
         use windows::Win32::{Foundation::WPARAM, UI::WindowsAndMessaging::SendMessageW};
@@ -2856,7 +2856,7 @@ mod tests {
                 task.set(Some(Box::new(move |_| {
                     // SAFETY: The test owns this live HWND. The recovery redraw carries no pointers.
                     unsafe {
-                        SendMessageW(hwnd, WM_Chiffon_FORCE_UPDATE_WINDOW, Some(validation), None);
+                        SendMessageW(hwnd, WM_CHIFFON_FORCE_UPDATE_WINDOW, Some(validation), None);
                     }
                 })));
                 // A synchronous Chiffon draw, unlike WM_PAINT, does not hold DrawCoordinator.
@@ -3900,7 +3900,7 @@ mod tests {
     }
 
     fn dispatch_cursor_refresh(platform_window: super::HWND) -> bool {
-        use crate::messages::WM_Chiffon_REFRESH_CURSOR;
+        use crate::messages::WM_CHIFFON_REFRESH_CURSOR;
         use windows::Win32::UI::WindowsAndMessaging::{
             DispatchMessageW, MSG, PM_REMOVE, PeekMessageW,
         };
@@ -3911,8 +3911,8 @@ mod tests {
             if !PeekMessageW(
                 &mut msg,
                 Some(platform_window),
-                WM_Chiffon_REFRESH_CURSOR,
-                WM_Chiffon_REFRESH_CURSOR,
+                WM_CHIFFON_REFRESH_CURSOR,
+                WM_CHIFFON_REFRESH_CURSOR,
                 PM_REMOVE,
             )
             .as_bool()
@@ -4454,7 +4454,7 @@ mod tests {
 
     #[test]
     fn interactive_move_and_resize_post_native_hit_targets() -> anyhow::Result<()> {
-        use crate::messages::WM_Chiffon_START_WINDOW_DRAG;
+        use crate::messages::WM_CHIFFON_START_WINDOW_DRAG;
         use chiffon::ResizeEdge;
         use windows::Win32::UI::WindowsAndMessaging::{
             HTBOTTOM, HTBOTTOMLEFT, HTBOTTOMRIGHT, HTCAPTION, HTLEFT, HTRIGHT, HTTOP, HTTOPLEFT,
@@ -4469,8 +4469,8 @@ mod tests {
                     PeekMessageW(
                         &mut msg,
                         Some(hwnd),
-                        WM_Chiffon_START_WINDOW_DRAG,
-                        WM_Chiffon_START_WINDOW_DRAG,
+                        WM_CHIFFON_START_WINDOW_DRAG,
+                        WM_CHIFFON_START_WINDOW_DRAG,
                         PM_REMOVE,
                     )
                 }
@@ -4498,7 +4498,7 @@ mod tests {
 
     #[test]
     fn custom_caption_requests_the_window_menu_at_the_release_point() -> anyhow::Result<()> {
-        use crate::messages::WM_Chiffon_SHOW_WINDOW_MENU;
+        use crate::messages::WM_CHIFFON_SHOW_WINDOW_MENU;
         use crate::util::HiLoWord;
         use chiffon::DispatchEventResult;
         use windows::Win32::{
@@ -4519,8 +4519,8 @@ mod tests {
                         PeekMessageW(
                             &mut msg,
                             Some(hwnd),
-                            WM_Chiffon_SHOW_WINDOW_MENU,
-                            WM_Chiffon_SHOW_WINDOW_MENU,
+                            WM_CHIFFON_SHOW_WINDOW_MENU,
+                            WM_CHIFFON_SHOW_WINDOW_MENU,
                             PM_REMOVE,
                         )
                     }
