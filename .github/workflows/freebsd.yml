@@ -31,7 +31,7 @@ jobs:
 
     steps:
       - *checkout
-      - name: Run tests
+      - name: Run Tests
         uses: ./.github/actions/run-on-freebsd
         with:
           extra-packages: curl
