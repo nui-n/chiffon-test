@@ -355,7 +355,7 @@ mod tests {
         let clipboard = TestPasteboard::unique();
         let image = Image::from_bytes(
             ImageFormat::PNG,
-            include_bytes!("../../chiffon/examples/image/app-icon.png").to_vec(),
+            include_bytes!("../../../assets/image/app-icon.png").to_vec(),
         );
         clipboard.write(ClipboardItem::new_string("before".into()));
         clipboard.write(ClipboardItem::new_image(&image));
