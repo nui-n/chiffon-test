@@ -14,7 +14,7 @@ mod test_context;
 mod test_input;
 #[cfg(any(test, feature = "test-support"))]
 mod test_rendering;
-#[cfg(all(not(target_family = "wasm"), any(test, feature = "test-support")))]
+#[cfg(any(test, feature = "test-support"))]
 mod visual_test_context;
 
 pub use async_context::*;
@@ -29,7 +29,7 @@ pub use drag::{AnyDrag, ExternalDragPayloadSource};
 pub use entity_map::*;
 #[cfg(any(test, feature = "test-support"))]
 pub use test_context::*;
-#[cfg(all(not(target_family = "wasm"), any(test, feature = "test-support")))]
+#[cfg(any(test, feature = "test-support"))]
 pub use visual_test_context::*;
 
 use chiffon_scheduler::Instant;
@@ -295,9 +295,6 @@ impl Application {
     {
         let handle = self.run_embedded(on_finish_launching);
 
-        #[cfg(target_family = "wasm")]
-        std::mem::forget(handle);
-        #[cfg(not(target_family = "wasm"))]
         drop(handle);
     }
 
@@ -1322,7 +1319,6 @@ impl App {
         let _quitting = DropGuard::new(&self.resources.quitting, |quitting| quitting.set(false));
 
         let futures = futures::future::join_all(futures);
-        #[cfg(not(target_family = "wasm"))]
         if self
             .resources
             .foreground_executor
@@ -1331,8 +1327,6 @@ impl App {
         {
             log::error!("timed out waiting on app_will_quit");
         }
-        #[cfg(target_family = "wasm")]
-        self.resources.foreground_executor.spawn(futures).detach();
     }
 
     /// Get the id of the current keyboard layout

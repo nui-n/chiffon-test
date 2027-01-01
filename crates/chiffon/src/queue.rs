@@ -3,8 +3,6 @@
 //! Items within each priority are received in FIFO order. Receivers can be cloned
 //! to share work, and queued items remain available after the sender is dropped.
 
-#[cfg(target_family = "wasm")]
-use std::sync::TryLockError;
 use std::{
     collections::VecDeque,
     fmt,
@@ -55,28 +53,6 @@ impl<T> PriorityQueueState<T> {
         Ok(())
     }
 
-    #[cfg(target_family = "wasm")]
-    fn spin_send(&self, priority: Priority, item: T) -> Result<(), SendError<T>> {
-        if self
-            .receiver_count
-            .load(std::sync::atomic::Ordering::Relaxed)
-            == 0
-        {
-            return Err(SendError(item));
-        }
-
-        let mut queues = loop {
-            match self.queues.try_lock() {
-                Ok(guard) => break guard,
-                Err(TryLockError::Poisoned(error)) => break error.into_inner(),
-                Err(TryLockError::WouldBlock) => std::hint::spin_loop(),
-            }
-        };
-        Self::push(&mut queues, priority, item);
-        self.condvar.notify_one();
-        Ok(())
-    }
-
     fn push(queues: &mut PriorityQueues<T>, priority: Priority, item: T) {
         match priority {
             #[allow(deprecated)]
@@ -106,28 +82,6 @@ impl<T> PriorityQueueState<T> {
 
         Ok(queues)
     }
-
-    #[cfg(target_family = "wasm")]
-    fn spin_try_recv<'a>(&'a self) -> Result<Option<MutexGuard<'a, PriorityQueues<T>>>, RecvError> {
-        let queues = loop {
-            match self.queues.try_lock() {
-                Ok(guard) => break guard,
-                Err(TryLockError::Poisoned(error)) => break error.into_inner(),
-                Err(TryLockError::WouldBlock) => std::hint::spin_loop(),
-            }
-        };
-
-        let sender_count = self.sender_count.load(std::sync::atomic::Ordering::Relaxed);
-        if queues.is_empty() && sender_count == 0 {
-            return Err(crate::queue::RecvError);
-        }
-
-        if queues.is_empty() {
-            Ok(None)
-        } else {
-            Ok(Some(queues))
-        }
-    }
 }
 
 #[doc(hidden)]
@@ -151,21 +105,6 @@ impl<T> PriorityQueueSender<T> {
     /// Panics if `priority` is [`Priority::RealtimeAudio`] and a receiver still exists.
     pub fn send(&self, priority: Priority, item: T) -> Result<(), SendError<T>> {
         self.state.send(priority, item)?;
-        Ok(())
-    }
-
-    /// Enqueues an item at the given priority, spinning until the queue lock is acquired.
-    ///
-    /// # Errors
-    ///
-    /// Returns the item in a [`SendError<T>`] if all receivers have been dropped.
-    ///
-    /// # Panics
-    ///
-    /// Panics if `priority` is [`Priority::RealtimeAudio`] and a receiver still exists.
-    #[cfg(target_family = "wasm")]
-    pub fn spin_send(&self, priority: Priority, item: T) -> Result<(), SendError<T>> {
-        self.state.spin_send(priority, item)?;
         Ok(())
     }
 }
@@ -257,22 +196,6 @@ impl<T> PriorityQueueReceiver<T> {
         };
 
         (sender, receiver)
-    }
-
-    /// Pops an item if available, spinning until the queue lock is acquired.
-    ///
-    /// Returns `Ok(None)` if the queue is empty and the sender still exists.
-    /// Does not wait for new items to arrive.
-    ///
-    /// # Errors
-    ///
-    /// Returns [`RecvError`] if the queue is empty and the sender has been dropped.
-    #[cfg(target_family = "wasm")]
-    pub fn spin_try_pop(&mut self) -> Result<Option<T>, RecvError> {
-        let Some(mut queues) = self.state.spin_try_recv()? else {
-            return Ok(None);
-        };
-        Ok(Self::pop_from(&mut self.rand, &mut queues))
     }
 
     /// Pops an element from the priority queue blocking if necessary.

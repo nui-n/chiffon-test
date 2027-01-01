@@ -7,7 +7,7 @@ Upgrade the two crates together.
 
 ## Open a desktop window
 
-After [setting up your toolchain](https://chiffon.rs/docs/installation/), run this in a new Rust project:
+After [setting up your toolchain](https://gpui.rs/docs/installation/), run this in a new Rust project:
 
 ```sh
 cargo add chiffon chiffon_platform --features chiffon_platform/font-kit,chiffon_platform/wayland,chiffon_platform/x11
@@ -42,5 +42,5 @@ fn main() {
 }
 ```
 
-See the [quick start](https://chiffon.rs/docs/) to make the view interactive,
-or the [API reference](https://docs.rs/chiffon_platform) for headless and browser startup.
+See the [quick start](https://gpui.rs/docs/) to make the view interactive,
+or the [API reference](https://docs.rs/gpui_platform) for headless and browser startup.

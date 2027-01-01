@@ -1,13 +1,11 @@
-#[cfg(not(target_family = "wasm"))]
-use crate::{WgpuRenderer, WgpuSurfaceConfig};
-#[cfg(not(target_family = "wasm"))]
 use anyhow::Context as _;
-#[cfg(not(target_family = "wasm"))]
 use chiffon_util::ResultExt;
 use parking_lot::Mutex;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use wgpu::TextureFormat;
+
+use crate::{WgpuRenderer, WgpuSurfaceConfig};
 
 #[derive(Clone)]
 pub struct WgpuContext {
@@ -295,18 +293,6 @@ impl WgpuContext {
                 None
             }
         }
-    }
-
-    pub fn supports_transient_attachments(&self) -> bool {
-        #[cfg(target_family = "wasm")]
-        if self.backend == WgpuBackend::BrowserWebGpu {
-            // wgpu passes usage bits straight to the browser without knowing
-            // whether it recognizes this one.
-            return js_sys::Reflect::get(&js_sys::global(), &"GPUTextureUsage".into())
-                .and_then(|usage| js_sys::Reflect::has(&usage, &"TRANSIENT_ATTACHMENT".into()))
-                .unwrap_or(false);
-        }
-        true
     }
 
     async fn create_device(

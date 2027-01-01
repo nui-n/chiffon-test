@@ -1,7 +1,7 @@
 //! Accessibility support, provided by [AccessKit][accesskit].
 //!
 //! For a guide to making your app accessible, see the
-//! [Accessibility chapter](https://chiffon.rs/docs/app/accessibility/) of the Chiffon
+//! [Accessibility chapter](https://gpui.rs/docs/app/accessibility/) of the GPUI
 //! documentation.
 //!
 //! ## Architecture
