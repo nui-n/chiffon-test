@@ -16,6 +16,3 @@ counts.insert("open", 3);
 assert_eq!(snapshot.get(&"open"), Some(&2));
 assert_eq!(counts.get(&"open"), Some(&3));
 ```
-
-For custom summaries, start with the `Item` and `Summary` traits in the
-[API reference](https://docs.rs/chiffon_sum_tree).

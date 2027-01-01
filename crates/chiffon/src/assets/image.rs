@@ -104,7 +104,7 @@ mod image_tests {
     fn test_image_to_image_data_applies_exif_orientation() {
         let image = Image::from_bytes(
             ImageFormat::JPEG,
-            include_bytes!("../../examples/image/exif-orientation-rotate-180.jpg").to_vec(),
+            include_bytes!("../../../../assets/image/exif-orientation-rotate-180.jpg").to_vec(),
         );
 
         let render_image = image.to_image_data(svg_renderer()).unwrap();
@@ -191,7 +191,7 @@ mod image_tests {
     #[test]
     fn test_static_image_over_limit_is_rejected() {
         // 16x32 grayscale, so the RGBA copy needs 2048 bytes.
-        let bytes = include_bytes!("../../examples/image/exif-orientation-rotate-180.jpg");
+        let bytes = include_bytes!("../../../../assets/image/exif-orientation-rotate-180.jpg");
 
         let image = decode(bytes, 2048, 0).expect("image at the limit should decode");
         assert_eq!(image.frame_count(), 1);

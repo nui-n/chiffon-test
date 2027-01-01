@@ -18,7 +18,7 @@ use windows::Win32::{
     UI::WindowsAndMessaging::{EnumThreadWindows, IsWindowVisible, PostMessageW},
 };
 
-use crate::messages::WM_CHIFFON_PRESENTABILITY_CHANGED;
+use crate::messages::WM_Chiffon_PRESENTABILITY_CHANGED;
 use crate::vsync_worker::VsyncWorker;
 use crate::window::{WindowsWindowInner, is_cloaked, is_shown_and_not_minimized};
 use crate::wrapper::SafeHwnd;
@@ -195,7 +195,7 @@ impl VsyncWindows {
     pub(crate) fn request_frames(
         &self,
         worker: &VsyncWorker,
-        signal_at: Option<chiffon_scheduler::Instant>,
+        signal_at: Option<chiffon::Instant>,
         signal_source: FrameRequestSource,
     ) -> bool {
         self.request_frames_with(worker, signal_at, signal_source, |hwnd| {
@@ -207,7 +207,7 @@ impl VsyncWindows {
     pub(super) fn request_frames_with(
         &self,
         worker: &VsyncWorker,
-        signal_at: Option<chiffon_scheduler::Instant>,
+        signal_at: Option<chiffon::Instant>,
         signal_source: FrameRequestSource,
         mut invalidate: impl FnMut(HWND) -> windows_core::Result<()>,
     ) -> bool {
@@ -227,7 +227,7 @@ impl VsyncWindows {
                 unsafe {
                     PostMessageW(
                         Some(hwnd),
-                        WM_CHIFFON_PRESENTABILITY_CHANGED,
+                        WM_Chiffon_PRESENTABILITY_CHANGED,
                         WPARAM(self.validation_number),
                         LPARAM(0),
                     )

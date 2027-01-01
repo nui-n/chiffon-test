@@ -20,7 +20,7 @@ test = false
 doctest = false
 
 [features]
-default = ["image"]
+default = ["image", "keyring"]
 image = ["chiffon/image"]
 bench-support = [
     "chiffon/bench-support",
@@ -39,6 +39,7 @@ headless-renderer = [
     "chiffon_renderer_wgpu/headless-renderer",
 ]
 inspector = ["chiffon/inspector"]
+keyring = ["chiffon_platform_linux/keyring"]
 # The platform's real text system, in headless apps without `wayland` or `x11` and, built
 # without a `Platform`, from `current_text_system`.
 text-system = [
@@ -149,5 +150,10 @@ required-features = ["bench-support"]
 
 [[bench]]
 name = "realistic_ui"
+harness = false
+required-features = ["bench-support"]
+
+[[bench]]
+name = "tasks"
 harness = false
 required-features = ["bench-support"]

@@ -21,16 +21,16 @@ use crate::display::WindowsDisplay;
 use crate::graphics::GraphicsSession;
 use crate::keyboard::{current_capslock, current_modifiers, parse_normal_key};
 #[cfg(feature = "d3d11")]
-use crate::messages::WM_CHIFFON_GPU_DEVICE_LOST;
+use crate::messages::WM_Chiffon_GPU_DEVICE_LOST;
 use crate::messages::{
-    WM_CHIFFON_FORCE_UPDATE_WINDOW, WM_CHIFFON_KEYBOARD_LAYOUT_CHANGED,
-    WM_CHIFFON_PRESENTABILITY_CHANGED, WM_CHIFFON_SHOW_WINDOW_MENU, WM_CHIFFON_START_EXTERNAL_DRAG,
-    WM_CHIFFON_START_WINDOW_DRAG,
+    WM_Chiffon_FORCE_UPDATE_WINDOW, WM_Chiffon_KEYBOARD_LAYOUT_CHANGED,
+    WM_Chiffon_PRESENTABILITY_CHANGED, WM_Chiffon_SHOW_WINDOW_MENU, WM_Chiffon_START_EXTERNAL_DRAG,
+    WM_Chiffon_START_WINDOW_DRAG,
 };
 use crate::system_settings::WheelScrollAmount;
 use crate::util::{HiLoWord, logical_point};
 use crate::window::{
-    CaptionButton, CaptionButtonPress, WindowsWindowInner, WindowsWindowState,
+    CaptionButton, CaptionButtonPress, MouseArea, WindowsWindowInner, WindowsWindowState,
     is_window_presentable, start_file_drag,
 };
 use chiffon::*;
@@ -113,7 +113,8 @@ impl WindowsWindowInner {
             WM_CLOSE => self.handle_close_msg(),
             WM_DESTROY => self.handle_destroy_msg(),
             WM_MOUSEMOVE => self.handle_mouse_move_msg(handle, lparam, wparam),
-            WM_MOUSELEAVE | WM_NCMOUSELEAVE => self.handle_mouse_leave_msg(handle),
+            WM_MOUSELEAVE => self.handle_mouse_leave_msg(handle, MouseArea::Client),
+            WM_NCMOUSELEAVE => self.handle_mouse_leave_msg(handle, MouseArea::NonClient),
             WM_NCMOUSEMOVE => self.handle_nc_mouse_move_msg(handle, lparam),
             // Treat double click as a second single click, since we track the double clicks ourselves.
             // If you don't interact with any elements, this will fall through to the windows default
@@ -164,15 +165,15 @@ impl WindowsWindowInner {
             WM_SHOWWINDOW => self.handle_window_visibility_changed(handle, wparam),
             DM_POINTERHITTEST => self.handle_dm_pointer_hit_test(wparam),
             WM_GETOBJECT => self.handle_wm_getobject(wparam, lparam),
-            WM_CHIFFON_PRESENTABILITY_CHANGED => self.handle_presentability_changed(wparam),
-            WM_CHIFFON_FORCE_UPDATE_WINDOW
-            | WM_CHIFFON_SHOW_WINDOW_MENU
-            | WM_CHIFFON_START_WINDOW_DRAG
-            | WM_CHIFFON_START_EXTERNAL_DRAG => {
+            WM_Chiffon_PRESENTABILITY_CHANGED => self.handle_presentability_changed(wparam),
+            WM_Chiffon_FORCE_UPDATE_WINDOW
+            | WM_Chiffon_SHOW_WINDOW_MENU
+            | WM_Chiffon_START_WINDOW_DRAG
+            | WM_Chiffon_START_EXTERNAL_DRAG => {
                 self.handle_chiffon_events(handle, msg, wparam, lparam)
             }
             #[cfg(feature = "d3d11")]
-            WM_CHIFFON_GPU_DEVICE_LOST => self.handle_chiffon_events(handle, msg, wparam, lparam),
+            WM_Chiffon_GPU_DEVICE_LOST => self.handle_chiffon_events(handle, msg, wparam, lparam),
             _ => None,
         }
     }
@@ -325,7 +326,7 @@ impl WindowsWindowInner {
     }
 
     fn handle_mouse_move_msg(&self, handle: HWND, lparam: LPARAM, wparam: WPARAM) -> Option<isize> {
-        self.start_tracking_mouse(handle, TME_LEAVE);
+        self.start_tracking_mouse(handle, MouseArea::Client);
 
         let x = lparam.signed_loword() as f32;
         let y = lparam.signed_hiword() as f32;
@@ -369,8 +370,22 @@ impl WindowsWindowInner {
         if handled { Some(0) } else { Some(1) }
     }
 
-    fn handle_mouse_leave_msg(&self, handle: HWND) -> Option<isize> {
-        self.state.mouse_tracking.set(false);
+    fn handle_mouse_leave_msg(&self, handle: HWND, area: MouseArea) -> Option<isize> {
+        // Crossing between areas reports leaving the old one after the first move
+        // in the new one, which is tracked by then.
+        if self
+            .state
+            .mouse_tracking
+            .get()
+            .is_some_and(|tracked| tracked != area)
+        {
+            return Some(0);
+        }
+        self.end_mouse_tracking(handle)
+    }
+
+    fn end_mouse_tracking(&self, handle: HWND) -> Option<isize> {
+        self.state.mouse_tracking.set(None);
         // WM_MOUSELEAVE is sent when the mouse moves between the client and non-client area.
         // Chiffon handles input in both, so it shouldn't count as leaving the window.
         let mut cursor = POINT::default();
@@ -1091,11 +1106,22 @@ impl WindowsWindowInner {
         }
 
         let callback = &self.state.callbacks.hit_test_window_control;
-        let area = callback.take().and_then(|mut hit_test| {
-            let area = hit_test();
-            callback.set(Some(hit_test));
-            area
-        });
+        let mut client = screen;
+        // SAFETY: The message targets this HWND and client is writable. Keep the
+        // screen point for the native resize border check below.
+        let area = unsafe { ScreenToClient(handle, &mut client) }
+            .ok()
+            .log_err()
+            .and_then(|()| {
+                let mut hit_test = callback.take()?;
+                let area = hit_test(logical_point(
+                    client.x as f32,
+                    client.y as f32,
+                    self.state.scale_factor.get(),
+                ));
+                callback.set(Some(hit_test));
+                area
+            });
         let drag_area = match area {
             Some(WindowControlArea::Close) => Some(HTCLOSE as isize),
             Some(WindowControlArea::Max) if self.is_resizable => Some(HTMAXBUTTON as isize),
@@ -1194,7 +1220,7 @@ impl WindowsWindowInner {
     }
 
     fn handle_nc_mouse_move_msg(&self, handle: HWND, lparam: LPARAM) -> Option<isize> {
-        self.start_tracking_mouse(handle, TME_LEAVE | TME_NONCLIENT);
+        self.start_tracking_mouse(handle, MouseArea::NonClient);
         self.restore_cursor_after_hide();
 
         let mut func = self.state.callbacks.input.take()?;
@@ -1205,8 +1231,10 @@ impl WindowsWindowInner {
             y: lparam.signed_hiword().into(),
         };
         unsafe { ScreenToClient(handle, &mut cursor_point).ok().log_err() };
+        let position = logical_point(cursor_point.x as f32, cursor_point.y as f32, scale_factor);
+        self.state.mouse_position.set(position);
         let input = PlatformInput::MouseMove(MouseMoveEvent {
-            position: logical_point(cursor_point.x as f32, cursor_point.y as f32, scale_factor),
+            position,
             pressed_button: None,
             modifiers: current_modifiers(),
         });
@@ -1259,13 +1287,13 @@ impl WindowsWindowInner {
             let Some(window) = window.upgrade() else {
                 return;
             };
-            // An off-window release can still click a captured hitbox (chiffon#615).
+            // An off-window release can still click a captured hitbox (gpui#615).
             window.dispatch_mouse_up(
                 MouseButton::Left,
                 point(px(-1.), px(-1.)),
                 window.state.click_state.current_count.get(),
             );
-            window.handle_mouse_leave_msg(handle);
+            window.end_mouse_tracking(handle);
         });
         self.state.pending_caption_cancel.set(Some(cancel));
         None
@@ -1434,7 +1462,7 @@ impl WindowsWindowInner {
         unsafe {
             PostMessageW(
                 Some(self.resources.platform_window_handle),
-                WM_CHIFFON_KEYBOARD_LAYOUT_CHANGED,
+                WM_Chiffon_KEYBOARD_LAYOUT_CHANGED,
                 WPARAM(self.resources.validation_number),
                 LPARAM(0),
             )
@@ -1502,15 +1530,15 @@ impl WindowsWindowInner {
             return None;
         }
         match message {
-            WM_CHIFFON_FORCE_UPDATE_WINDOW => self.draw_window(handle, true),
+            WM_Chiffon_FORCE_UPDATE_WINDOW => self.draw_window(handle, true),
             #[cfg(feature = "d3d11")]
-            WM_CHIFFON_GPU_DEVICE_LOST => self.handle_device_lost(lparam),
-            WM_CHIFFON_START_EXTERNAL_DRAG => self.handle_start_external_drag(handle),
-            WM_CHIFFON_START_WINDOW_DRAG => {
+            WM_Chiffon_GPU_DEVICE_LOST => self.handle_device_lost(lparam),
+            WM_Chiffon_START_EXTERNAL_DRAG => self.handle_start_external_drag(handle),
+            WM_Chiffon_START_WINDOW_DRAG => {
                 self.start_window_drag(handle, lparam.0 as u32);
                 Some(0)
             }
-            WM_CHIFFON_SHOW_WINDOW_MENU => {
+            WM_Chiffon_SHOW_WINDOW_MENU => {
                 self.show_system_menu(handle, lparam);
                 Some(0)
             }
@@ -1628,7 +1656,7 @@ impl WindowsWindowInner {
             panic!("Device lost: {err}");
         }
         // Make sure the first `draw_window` after recovery (whether it comes
-        // from the forced WM_CHIFFON_FORCE_UPDATE_WINDOW or a stray WM_PAINT in
+        // from the forced WM_Chiffon_FORCE_UPDATE_WINDOW or a stray WM_PAINT in
         // between) is treated as a forced render so it both clears
         // `skip_draws` and bypasses the view cache.
         self.state.force_render_pending.set(true);
@@ -1746,8 +1774,12 @@ impl WindowsWindowInner {
         }
     }
 
-    fn start_tracking_mouse(&self, handle: HWND, flags: TRACKMOUSEEVENT_FLAGS) {
-        if !self.state.mouse_tracking.replace(true) {
+    fn start_tracking_mouse(&self, handle: HWND, area: MouseArea) {
+        if self.state.mouse_tracking.replace(Some(area)) != Some(area) {
+            let flags = match area {
+                MouseArea::Client => TME_LEAVE,
+                MouseArea::NonClient => TME_LEAVE | TME_NONCLIENT,
+            };
             unsafe {
                 TrackMouseEvent(&mut TRACKMOUSEEVENT {
                     cbSize: std::mem::size_of::<TRACKMOUSEEVENT>() as u32,

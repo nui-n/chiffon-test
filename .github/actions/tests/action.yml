@@ -10,5 +10,5 @@ runs:
         tool: cargo-nextest@0.9
 
     - name: Run tests
-      run: cargo nextest run --locked --workspace --exclude chiffon_visual_tests --no-fail-fast
+      run: cargo nextest run --locked --workspace --no-fail-fast
       shell: bash

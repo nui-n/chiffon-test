@@ -52,7 +52,7 @@ use anyhow::{Context as _, Result, anyhow};
 
 use futures::{Future, FutureExt, channel::oneshot, future::LocalBoxFuture};
 use itertools::Itertools;
-#[cfg(any(test, chiffon_leak_detection))]
+#[cfg(any(test, gpui_leak_detection))]
 use parking_lot::RwLock;
 use slotmap::SlotMap;
 
@@ -220,7 +220,7 @@ impl Application {
     /// [`div().role()`][crate::StatefulInteractiveElement::role]) silently
     /// no-op.
     ///
-    /// See the [accessibility guide](https://chiffon.rs/docs/app/accessibility/) for an overview of
+    /// See the [accessibility guide](https://gpui.rs/docs/app/accessibility/) for an overview of
     /// the features this disables.
     pub fn new_inaccessible(platform: Rc<dyn Platform>) -> Self {
         Self {
@@ -295,6 +295,9 @@ impl Application {
     {
         let handle = self.run_embedded(on_finish_launching);
 
+        #[cfg(target_family = "wasm")]
+        std::mem::forget(handle);
+        #[cfg(not(target_family = "wasm"))]
         drop(handle);
     }
 
@@ -311,6 +314,8 @@ impl Application {
     where
         F: 'static + FnOnce(&mut App),
     {
+        // Declared before `handle` so that a panic in `run` drops it after the app. Windows
+        // left open then still have the display connection their renderers were made with.
         let platform = self.platform.clone();
         let handle = ApplicationHandle {
             cell: App::from_config(self),
@@ -320,7 +325,7 @@ impl Application {
             app.update(|cx| {
                 // Some platforms only connect to their display server in `run`.
                 cx.displays_changed();
-                #[cfg(chiffon_hot_reload)]
+                #[cfg(gpui_hot_reload)]
                 crate::hot_reload::init(cx);
                 on_finish_launching(cx);
             });
@@ -1033,7 +1038,7 @@ pub struct App {
 
     // We need to ensure the leak detector drops last, after all tasks, callbacks and things have been dropped.
     // Otherwise it may report false positives.
-    #[cfg(any(test, chiffon_leak_detection))]
+    #[cfg(any(test, gpui_leak_detection))]
     _ref_counts: Arc<RwLock<EntityRefCounts>>,
 }
 
@@ -1076,7 +1081,7 @@ impl App {
         let keyboard_mapper = keyboard_layout.mapper();
         let power_mode = platform.power_mode();
 
-        #[cfg(any(test, chiffon_leak_detection))]
+        #[cfg(any(test, gpui_leak_detection))]
         let _ref_counts = entities.ref_counts_drop_handle();
 
         let app = Rc::new_cyclic(|this| {
@@ -1156,7 +1161,7 @@ impl App {
                 element_arena: Rc::new(RefCell::new(Arena::new(1024 * 1024))),
                 event_arena: Arena::new(1024 * 1024),
 
-                #[cfg(any(test, chiffon_leak_detection))]
+                #[cfg(any(test, gpui_leak_detection))]
                 _ref_counts,
             })
         });
@@ -1246,7 +1251,7 @@ impl App {
     /// The returned [`LeakDetectorSnapshot`] can later be passed to
     /// [`assert_no_new_leaks`](Self::assert_no_new_leaks) to verify that no
     /// entities created after the snapshot are still alive.
-    #[cfg(any(test, chiffon_leak_detection))]
+    #[cfg(any(test, gpui_leak_detection))]
     pub fn leak_detector_snapshot(&self) -> LeakDetectorSnapshot {
         self.entities.leak_detector_snapshot()
     }
@@ -1262,20 +1267,20 @@ impl App {
     /// Panics if any new entity handles exist. The panic message lists every
     /// leaked entity with its type name, and includes allocation-site backtraces
     /// when `LEAK_BACKTRACE` is set.
-    #[cfg(any(test, chiffon_leak_detection))]
+    #[cfg(any(test, gpui_leak_detection))]
     pub fn assert_no_new_leaks(&self, snapshot: &LeakDetectorSnapshot) {
         self.entities.assert_no_new_leaks(snapshot)
     }
 
     /// Without leak detection compiled in, this records nothing.
-    #[cfg(all(feature = "test-support", not(any(test, chiffon_leak_detection))))]
+    #[cfg(all(feature = "test-support", not(any(test, gpui_leak_detection))))]
     pub fn leak_detector_snapshot(&self) -> LeakDetectorSnapshot {
         LeakDetectorSnapshot::default()
     }
 
     /// Without leak detection compiled in, this checks nothing. Set
-    /// `CHIFFON_LEAK_DETECTION` when building to enable it.
-    #[cfg(all(feature = "test-support", not(any(test, chiffon_leak_detection))))]
+    /// `Chiffon_LEAK_DETECTION` when building to enable it.
+    #[cfg(all(feature = "test-support", not(any(test, gpui_leak_detection))))]
     pub fn assert_no_new_leaks(&self, _snapshot: &LeakDetectorSnapshot) {}
 
     /// Quit the application gracefully.
@@ -1317,7 +1322,7 @@ impl App {
         let _quitting = DropGuard::new(&self.resources.quitting, |quitting| quitting.set(false));
 
         let futures = futures::future::join_all(futures);
-
+        #[cfg(not(target_family = "wasm"))]
         if self
             .resources
             .foreground_executor
@@ -1326,6 +1331,8 @@ impl App {
         {
             log::error!("timed out waiting on app_will_quit");
         }
+        #[cfg(target_family = "wasm")]
+        self.resources.foreground_executor.spawn(futures).detach();
     }
 
     /// Get the id of the current keyboard layout
@@ -1708,8 +1715,7 @@ impl App {
                     // this didn't cause any issues on non windows platforms as it seems we always won the race to on_request_frame
                     // on windows we quite frequently lose the race and return a window that has never rendered, which leads to a crash
                     // where DispatchTree::root_node_id asserts on empty nodes
-                    let clear = window.draw(cx);
-                    clear.clear(cx);
+                    window.draw(cx);
 
                     cx.window_handles.insert(id, window.handle);
                     cx.windows.get_mut(id).unwrap().replace(Box::new(window));
@@ -2385,55 +2391,59 @@ impl App {
     /// such as notifying observers, emitting events, etc. Effects can themselves
     /// cause effects, so we continue looping until all effects are processed.
     fn flush_effects(&mut self) {
-        loop {
-            self.release_dropped_entities();
-            self.release_dropped_focus_handles();
-            if let Some(effect) = self.pending_effects.pop_front() {
-                match effect {
-                    Effect::Notify { emitter } => {
-                        self.apply_notify_effect(emitter);
+        self.event_arena.begin_scope();
+        {
+            let mut this = DropGuard::new(&mut *self, |app| app.event_arena.end_scope());
+            loop {
+                this.release_dropped_entities();
+                this.release_dropped_focus_handles();
+                if let Some(effect) = this.pending_effects.pop_front() {
+                    match effect {
+                        Effect::Notify { emitter } => {
+                            this.apply_notify_effect(emitter);
+                        }
+
+                        Effect::Emit {
+                            emitter,
+                            event_type,
+                            event,
+                        } => this.apply_emit_effect(emitter, event_type, &*event),
+
+                        Effect::RefreshWindows => {
+                            this.apply_refresh_effect();
+                        }
+
+                        Effect::NotifyGlobalObservers { global_type } => {
+                            this.apply_notify_global_observers_effect(global_type);
+                        }
+
+                        Effect::Defer { callback } => {
+                            this.apply_defer_effect(callback);
+                        }
+                        Effect::EntityCreated {
+                            entity,
+                            tid,
+                            window,
+                        } => {
+                            this.apply_entity_created_effect(entity, tid, window);
+                        }
+                    }
+                } else {
+                    for window in this.windows.values_mut().flatten() {
+                        window.reap_dropped_images();
+                        if window.invalidator.is_dirty()
+                            || window.needs_present.get()
+                            || !window.next_frame_callbacks.borrow().is_empty()
+                        {
+                            window.platform_window.schedule_frame();
+                        }
                     }
 
-                    Effect::Emit {
-                        emitter,
-                        event_type,
-                        event,
-                    } => self.apply_emit_effect(emitter, event_type, &*event),
-
-                    Effect::RefreshWindows => {
-                        self.apply_refresh_effect();
-                    }
-
-                    Effect::NotifyGlobalObservers { global_type } => {
-                        self.apply_notify_global_observers_effect(global_type);
-                    }
-
-                    Effect::Defer { callback } => {
-                        self.apply_defer_effect(callback);
-                    }
-                    Effect::EntityCreated {
-                        entity,
-                        tid,
-                        window,
-                    } => {
-                        self.apply_entity_created_effect(entity, tid, window);
-                    }
+                    break;
                 }
-            } else {
-                for window in self.windows.values_mut().flatten() {
-                    window.reap_dropped_images();
-                    if window.invalidator.is_dirty()
-                        || window.needs_present.get()
-                        || !window.next_frame_callbacks.borrow().is_empty()
-                    {
-                        window.platform_window.schedule_frame();
-                    }
-                }
-
-                self.event_arena.clear();
-                break;
             }
         }
+        self.event_arena.clear();
     }
 
     /// Repeatedly called during `flush_effects` to release any entities whose
@@ -2746,7 +2756,9 @@ impl App {
             let callback = self.missing_glyph_callback.clone();
             self.spawn(async move |cx| {
                 while let Ok(missing_glyphs) = receiver.recv().await {
-                    cx.update(|cx| callback.invoke(&missing_glyphs, cx));
+                    // The app can be released before the last report arrives.
+                    cx.try_update(|cx| callback.invoke(&missing_glyphs, cx))
+                        .ok();
                 }
             })
             .detach();
@@ -4308,7 +4320,7 @@ mod test {
         let arguments = vec![OsString::from("--user-data-dir"), user_data_dir];
         let restart_path = PathBuf::from("updated-app");
         let runtime = crate::test::new_runtime(0);
-        let platform = crate::platform::TestPlatform::new(runtime.scheduler().foreground().into());
+        let platform = crate::platform::TestPlatform::new(runtime.driver().foreground().into());
         let app = crate::Application::with_platform(platform.clone())
             .with_restart_arguments(arguments.clone())
             .run_embedded(|_| {});
@@ -4330,7 +4342,7 @@ mod test {
     #[test]
     fn test_restart_arguments_can_be_set_after_launch() {
         let runtime = crate::test::new_runtime(0);
-        let platform = crate::platform::TestPlatform::new(runtime.scheduler().foreground().into());
+        let platform = crate::platform::TestPlatform::new(runtime.driver().foreground().into());
         let app = crate::Application::with_platform(platform.clone())
             .with_restart_arguments(vec![OsString::from("--launch-argument")])
             .run_embedded(|_| {});
@@ -4347,6 +4359,21 @@ mod test {
             .unwrap()
             .expect("restart was not requested");
         assert_eq!(restart_arguments, arguments);
+    }
+
+    #[chiffon::test]
+    fn missing_glyphs_reported_as_the_app_is_released_are_skipped(cx: &mut TestAppContext) {
+        let platform = crate::platform::TestPlatform::new(cx.foreground_executor().clone());
+        let app = crate::Application::with_platform(platform).run_embedded(|_| {});
+        app.update(|cx| {
+            cx.on_missing_glyphs(|_, _| panic!("the app was released"))
+                .detach();
+        });
+        cx.run_until_parked();
+        app.text_system()
+            .report_missing_glyphs_in_test(vec![missing_glyph("late")]);
+        drop(app);
+        cx.run_until_parked();
     }
 
     fn missing_glyph(grapheme: &'static str) -> MissingGlyph {
@@ -4405,5 +4432,83 @@ mod test {
         });
         let read = cx.update(|cx| cx.read_from_clipboard_async());
         assert_eq!(read.await, Ok(Some(item("standard"))));
+    }
+
+    #[chiffon::test]
+    fn shutdown_during_emit_keeps_event_alive(cx: &mut TestAppContext) {
+        use crate::EventEmitter;
+        use std::sync::{
+            Arc,
+            atomic::{AtomicBool, Ordering},
+        };
+
+        struct Emitter;
+        struct Payload {
+            text: String,
+            dropped: Arc<AtomicBool>,
+        }
+        impl Drop for Payload {
+            fn drop(&mut self) {
+                self.dropped.store(true, Ordering::SeqCst);
+            }
+        }
+        struct Overwrite([usize; 8]);
+
+        impl EventEmitter<Payload> for Emitter {}
+        impl EventEmitter<Overwrite> for Emitter {}
+
+        let dropped = Arc::new(AtomicBool::new(false));
+        let second_subscriber_ran = Arc::new(AtomicBool::new(false));
+        let overwrite_received = Arc::new(AtomicBool::new(false));
+
+        let emitter = cx.new(|_| Emitter);
+
+        cx.update(|cx| {
+            let emitter_for_first = emitter.clone();
+            let dropped_for_first = dropped.clone();
+            cx.subscribe(&emitter, move |_emitter, payload: &Payload, cx| {
+                assert!(!dropped_for_first.load(Ordering::SeqCst));
+                cx.shutdown();
+                assert!(
+                    !dropped_for_first.load(Ordering::SeqCst),
+                    "event was dropped while still borrowed by subscriber"
+                );
+                emitter_for_first.update(cx, |_, cx| {
+                    cx.emit(Overwrite([0x4141_4141_4141_4141usize; 8]));
+                });
+                assert_eq!(payload.text, "hello world from heap allocation");
+            })
+            .detach();
+
+            let dropped_for_second = dropped.clone();
+            let second_subscriber_ran = second_subscriber_ran.clone();
+            cx.subscribe(&emitter, move |_emitter, payload: &Payload, _cx| {
+                assert!(!dropped_for_second.load(Ordering::SeqCst));
+                assert_eq!(payload.text, "hello world from heap allocation");
+                second_subscriber_ran.store(true, Ordering::SeqCst);
+            })
+            .detach();
+
+            let overwrite_received = overwrite_received.clone();
+            cx.subscribe(&emitter, move |_emitter, event: &Overwrite, _cx| {
+                assert_eq!(event.0, [0x4141_4141_4141_4141usize; 8]);
+                overwrite_received.store(true, Ordering::SeqCst);
+            })
+            .detach();
+
+            emitter.update(cx, |_, cx| {
+                cx.emit(Payload {
+                    text: "hello world from heap allocation".into(),
+                    dropped: dropped.clone(),
+                });
+            });
+        });
+
+        assert!(second_subscriber_ran.load(Ordering::SeqCst));
+        assert!(overwrite_received.load(Ordering::SeqCst));
+        assert!(
+            dropped.load(Ordering::SeqCst),
+            "event should be dropped once the outermost flush_effects completes"
+        );
     }
 }

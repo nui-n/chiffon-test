@@ -36,8 +36,6 @@ jobs:
         with:
           extra-packages: curl
           run: |
-            sh crates/chiffon_visual_tests/fonts/fetch-cjk-font.sh
-
             curl -LsSf https://get.nexte.st/install.sh | sh -s -- --version 0.9
 
-            cargo nextest run --locked --workspace --exclude chiffon_visual_tests --no-fail-fast
+            cargo nextest run --locked --workspace --no-fail-fast

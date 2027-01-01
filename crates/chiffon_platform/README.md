@@ -1,7 +1,7 @@
 # chiffon_platform
 
 `chiffon_platform` selects the backend for your target so you can run a
-[Chiffon](https://chiffon.rs) application without writing platform-specific startup code.
+Chiffon application without writing platform-specific startup code.
 Use `chiffon` for views and windows and `chiffon_platform` to create the application.
 Upgrade the two crates together.
 

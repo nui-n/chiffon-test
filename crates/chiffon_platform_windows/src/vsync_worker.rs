@@ -69,7 +69,7 @@ impl VsyncWorker {
         mut wait_for_vsync: impl FnMut() -> chiffon::FrameRequestSource,
         mut check_device: impl FnMut() -> Result<()>,
         mut request_frames: impl FnMut(
-            Option<chiffon_scheduler::Instant>,
+            Option<chiffon::Instant>,
             chiffon::FrameRequestSource,
         ) -> Option<bool>,
     ) {
@@ -80,7 +80,7 @@ impl VsyncWorker {
             } else {
                 chiffon::FrameRequestSource::LocalSchedule
             };
-            let at = chiffon::PlatformFrameSignal::capture(chiffon_scheduler::Instant::now);
+            let at = chiffon::PlatformFrameSignal::capture(chiffon::Instant::now);
             let Some(generation) = self.check_device(&mut check_device) else {
                 break;
             };

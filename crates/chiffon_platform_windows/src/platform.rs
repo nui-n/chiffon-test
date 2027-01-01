@@ -25,7 +25,6 @@ use windows::{
         Security::Credentials::*,
         System::{
             Com::*,
-            Ole::*,
             Power::*,
             SystemInformation::*,
             SystemServices::{GUID_POWER_SAVING_STATUS, POWER_REQUEST_CONTEXT_VERSION},
@@ -45,12 +44,12 @@ use crate::display::WindowsDisplay;
 use crate::graphics::{GraphicsSession, WINDOWING_REQUIRES_D3D11, WindowGraphics};
 use crate::keyboard::WindowsKeyboardLayout;
 use crate::messages::{
-    WM_CHIFFON_DOCK_MENU_ACTION, WM_CHIFFON_FORCE_UPDATE_WINDOW, WM_CHIFFON_GPU_DEVICE_LOST,
-    WM_CHIFFON_KEYBOARD_LAYOUT_CHANGED, WM_CHIFFON_REFRESH_CURSOR,
-    WM_CHIFFON_TASK_DISPATCHED_ON_MAIN_THREAD,
+    WM_Chiffon_DOCK_MENU_ACTION, WM_Chiffon_FORCE_UPDATE_WINDOW, WM_Chiffon_GPU_DEVICE_LOST,
+    WM_Chiffon_KEYBOARD_LAYOUT_CHANGED, WM_Chiffon_REFRESH_CURSOR,
+    WM_Chiffon_TASK_DISPATCHED_ON_MAIN_THREAD,
 };
 use crate::system_notifications::SystemNotificationState;
-use crate::util::{get_window_long, load_cursor, set_window_long, system_appearance};
+use crate::util::{OleApartment, get_window_long, load_cursor, set_window_long, system_appearance};
 use crate::vsync::VSyncProvider;
 use crate::vsync_worker::VsyncWorker;
 use crate::window::{Activation, WindowRegistry, WindowResources, WindowsWindowInner};
@@ -79,6 +78,8 @@ pub struct WindowsPlatform {
     app_identity: RefCell<Option<(String, String)>>,
     system_notifications: RefCell<SystemNotificationState>,
     text_scale_listener: RefCell<Option<TextScaleListener>>,
+    /// Declared last, so that the fields above release their COM objects first.
+    _ole: OleApartment,
 }
 
 struct TextScaleListener {
@@ -240,9 +241,7 @@ impl WindowsPlatform {
     fn create(headless: bool) -> Result<Self> {
         let power_subscription = power::Registration::subscribe();
         keep_winrt_factories_loaded()?;
-        unsafe {
-            OleInitialize(None).context("unable to initialize Windows OLE")?;
-        }
+        let ole = OleApartment::new().context("unable to initialize Windows OLE")?;
         let text_system: Arc<dyn PlatformTextSystem> =
             Arc::new(DirectWriteTextSystem::new().context("Error creating DirectWriteTextSystem")?);
 
@@ -283,29 +282,17 @@ impl WindowsPlatform {
         let handle = result?;
         inner.monitor_power_mode(power_subscription);
 
-        let disable_direct_composition = std::env::var("CHIFFON_DISABLE_DIRECT_COMPOSITION")
+        let disable_direct_composition = std::env::var("Chiffon_DISABLE_DIRECT_COMPOSITION")
             .is_ok_and(|value| value == "true" || value == "1");
         let foreground_executor = inner.foreground.executor().clone();
         let system_notifications =
             SystemNotificationState::new(foreground_executor.background_executor());
 
-        let window_resources = if headless {
-            None
-        } else {
-            Some(WindowResources::new(
-                &inner,
-                foreground_executor.clone(),
-                handle,
-                validation_number,
-                inner.windows.clone(),
-                load_icon().unwrap_or_default(),
-            )?)
-        };
-
-        Ok(Self {
+        // From here on, dropping the platform on an error destroys its window.
+        let mut platform = Self {
             inner,
             handle,
-            window_resources,
+            window_resources: None,
             headless_windows: HeadlessWindows::new(foreground_executor.clone()),
             windowing_unavailable: RefCell::new(None),
             initial_windowing: RefCell::new(None),
@@ -318,7 +305,19 @@ impl WindowsPlatform {
             app_identity: RefCell::new(None),
             system_notifications: RefCell::new(system_notifications),
             text_scale_listener: RefCell::new(None),
-        })
+            _ole: ole,
+        };
+        if !headless {
+            platform.window_resources = Some(WindowResources::new(
+                &platform.inner,
+                platform.foreground_executor.clone(),
+                handle,
+                validation_number,
+                platform.inner.windows.clone(),
+                load_icon().unwrap_or_default(),
+            )?);
+        }
+        Ok(platform)
     }
 
     #[cfg(test)]
@@ -339,7 +338,7 @@ impl WindowsPlatform {
         unsafe {
             PostMessageW(
                 Some(self.handle),
-                WM_CHIFFON_REFRESH_CURSOR,
+                WM_Chiffon_REFRESH_CURSOR,
                 WPARAM(self.inner.validation_number),
                 LPARAM(0),
             )
@@ -402,7 +401,7 @@ impl WindowsPlatform {
             unsafe {
                 SendMessageW(
                     platform_window.as_raw(),
-                    WM_CHIFFON_GPU_DEVICE_LOST,
+                    WM_Chiffon_GPU_DEVICE_LOST,
                     Some(validation_number),
                     Some(LPARAM(std::ptr::from_ref(recovered) as isize)),
                 );
@@ -411,7 +410,7 @@ impl WindowsPlatform {
             unsafe {
                 SendMessageW(
                     platform_window.as_raw(),
-                    WM_CHIFFON_FORCE_UPDATE_WINDOW,
+                    WM_Chiffon_FORCE_UPDATE_WINDOW,
                     Some(validation_number),
                     None,
                 );
@@ -623,13 +622,13 @@ impl Platform for WindowsPlatform {
             return;
         };
         let script = r#"
-            $pidToWaitFor = $env:CHIFFON_RESTART_PID
-            $exePath = $env:CHIFFON_RESTART_EXECUTABLE
-            $argumentList = $env:CHIFFON_RESTART_ARGUMENTS
+            $pidToWaitFor = $env:Chiffon_RESTART_PID
+            $exePath = $env:Chiffon_RESTART_EXECUTABLE
+            $argumentList = $env:Chiffon_RESTART_ARGUMENTS
 
-            [Environment]::SetEnvironmentVariable("CHIFFON_RESTART_PID", $null)
-            [Environment]::SetEnvironmentVariable("CHIFFON_RESTART_EXECUTABLE", $null)
-            [Environment]::SetEnvironmentVariable("CHIFFON_RESTART_ARGUMENTS", $null)
+            [Environment]::SetEnvironmentVariable("Chiffon_RESTART_PID", $null)
+            [Environment]::SetEnvironmentVariable("Chiffon_RESTART_EXECUTABLE", $null)
+            [Environment]::SetEnvironmentVariable("Chiffon_RESTART_ARGUMENTS", $null)
 
             while ($true) {
                 $process = Get-Process -Id $pidToWaitFor -ErrorAction SilentlyContinue
@@ -662,9 +661,9 @@ impl Platform for WindowsPlatform {
                 command
                     .arg("-command")
                     .arg(script)
-                    .env("CHIFFON_RESTART_PID", pid.to_string())
-                    .env("CHIFFON_RESTART_EXECUTABLE", app_path)
-                    .env("CHIFFON_RESTART_ARGUMENTS", arguments);
+                    .env("Chiffon_RESTART_PID", pid.to_string())
+                    .env("Chiffon_RESTART_EXECUTABLE", app_path)
+                    .env("Chiffon_RESTART_ARGUMENTS", arguments);
                 #[allow(
                     clippy::disallowed_methods,
                     reason = "We are restarting ourselves, using std command thus is fine"
@@ -1135,7 +1134,7 @@ impl Platform for WindowsPlatform {
         unsafe {
             PostMessageW(
                 Some(self.handle),
-                WM_CHIFFON_DOCK_MENU_ACTION,
+                WM_Chiffon_DOCK_MENU_ACTION,
                 WPARAM(self.inner.validation_number),
                 LPARAM(action as isize),
             )
@@ -1259,12 +1258,12 @@ impl WindowsPlatformInner {
         lparam: LPARAM,
     ) -> LRESULT {
         let handled = match msg {
-            WM_CHIFFON_REFRESH_CURSOR
-            | WM_CHIFFON_TASK_DISPATCHED_ON_MAIN_THREAD
-            | WM_CHIFFON_DOCK_MENU_ACTION
-            | WM_CHIFFON_KEYBOARD_LAYOUT_CHANGED => self.handle_chiffon_events(msg, wparam, lparam),
+            WM_Chiffon_REFRESH_CURSOR
+            | WM_Chiffon_TASK_DISPATCHED_ON_MAIN_THREAD
+            | WM_Chiffon_DOCK_MENU_ACTION
+            | WM_Chiffon_KEYBOARD_LAYOUT_CHANGED => self.handle_chiffon_events(msg, wparam, lparam),
             #[cfg(feature = "d3d11")]
-            WM_CHIFFON_FORCE_UPDATE_WINDOW | WM_CHIFFON_GPU_DEVICE_LOST => {
+            WM_Chiffon_FORCE_UPDATE_WINDOW | WM_Chiffon_GPU_DEVICE_LOST => {
                 self.handle_chiffon_events(msg, wparam, lparam)
             }
             WM_POWERBROADCAST => self.handle_power_broadcast(wparam, lparam),
@@ -1287,23 +1286,23 @@ impl WindowsPlatformInner {
         }
         match message {
             #[cfg(feature = "d3d11")]
-            WM_CHIFFON_FORCE_UPDATE_WINDOW => {
+            WM_Chiffon_FORCE_UPDATE_WINDOW => {
                 self.broadcast_recovery_message(message, lparam);
                 Some(0)
             }
-            WM_CHIFFON_REFRESH_CURSOR => {
+            WM_Chiffon_REFRESH_CURSOR => {
                 self.refresh_cursor();
                 Some(0)
             }
-            WM_CHIFFON_TASK_DISPATCHED_ON_MAIN_THREAD => {
+            WM_Chiffon_TASK_DISPATCHED_ON_MAIN_THREAD => {
                 self.foreground
                     .handle_wake(Duration::from_millis(10), || self.pump_paint_and_input());
                 Some(0)
             }
-            WM_CHIFFON_DOCK_MENU_ACTION => self.handle_dock_action_event(lparam.0 as _),
-            WM_CHIFFON_KEYBOARD_LAYOUT_CHANGED => self.handle_keyboard_layout_change(),
+            WM_Chiffon_DOCK_MENU_ACTION => self.handle_dock_action_event(lparam.0 as _),
+            WM_Chiffon_KEYBOARD_LAYOUT_CHANGED => self.handle_keyboard_layout_change(),
             #[cfg(feature = "d3d11")]
-            WM_CHIFFON_GPU_DEVICE_LOST => self.handle_device_lost(lparam),
+            WM_Chiffon_GPU_DEVICE_LOST => self.handle_device_lost(lparam),
             _ => unreachable!(),
         }
     }
@@ -1344,6 +1343,8 @@ impl WindowsPlatformInner {
     }
 
     fn dispatch_next_message(&self) -> bool {
+        self.foreground
+            .recover_lost_wake(Duration::from_millis(10), || self.pump_paint_and_input());
         let mut msg = MSG::default();
         // SAFETY: msg is writable and belongs to the calling thread.
         if !unsafe { GetMessageW(&mut msg, None, 0, 0) }.as_bool() {
@@ -1534,7 +1535,7 @@ impl WindowsPlatformInner {
         self.state
             .graphics
             .replace(Some(WindowGraphics::D3D11(graphics.clone())));
-        self.broadcast_recovery_message(WM_CHIFFON_GPU_DEVICE_LOST, lparam);
+        self.broadcast_recovery_message(WM_Chiffon_GPU_DEVICE_LOST, lparam);
         Some(0)
     }
 
@@ -1585,6 +1586,10 @@ impl Drop for WindowsPlatform {
         self.inner.state.effective_power.borrow_mut().take();
         self.text_scale_listener.get_mut().take();
         self.inner.replace_vsync(None);
+        // The session owns every unfinished foreground future, and one that holds
+        // the platform would keep it and the session alive. Drop them while COM is
+        // still initialized and the platform window can still receive messages.
+        self.inner.foreground.close();
         unsafe {
             if let Some(notification) = self.suspend_resume_notification.borrow_mut().take() {
                 // SAFETY: notification was returned by RegisterSuspendResumeNotification.
@@ -1596,7 +1601,6 @@ impl Drop for WindowsPlatform {
             DestroyWindow(self.handle)
                 .context("Destroying platform window")
                 .log_err();
-            OleUninitialize();
         }
     }
 }
@@ -1773,7 +1777,7 @@ fn is_window_station_visible() -> bool {
     result.is_ok() && flags.dwFlags & WSF_VISIBLE as u32 != 0
 }
 
-const PLATFORM_WINDOW_CLASS_NAME: PCWSTR = w!("Chiffon::PlatformWindow");
+const PLATFORM_WINDOW_CLASS_NAME: PCWSTR = w!("chiffon::PlatformWindow");
 
 fn register_platform_window_class() {
     let wc = WNDCLASSW {
@@ -1948,7 +1952,7 @@ mod tests {
 
     #[test]
     fn foreground_wakes_coalesce_across_resize_and_repost_after_yield() -> anyhow::Result<()> {
-        use crate::messages::WM_CHIFFON_TASK_DISPATCHED_ON_MAIN_THREAD as WAKE;
+        use crate::messages::WM_Chiffon_TASK_DISPATCHED_ON_MAIN_THREAD as WAKE;
         use std::{cell::Cell, rc::Rc, time::Duration};
         use windows::Win32::UI::WindowsAndMessaging::{
             DispatchMessageW, MSG, PM_REMOVE, PeekMessageW,
@@ -2016,6 +2020,95 @@ mod tests {
             }
         }
         assert_eq!(completed.get(), 6);
+        Ok(())
+    }
+
+    #[test]
+    fn foreground_task_runs_after_its_wake_could_not_be_posted() -> anyhow::Result<()> {
+        use std::{cell::Cell, rc::Rc};
+        use windows::Win32::{
+            Foundation::{LPARAM, WPARAM},
+            UI::WindowsAndMessaging::{PostMessageW, PostQuitMessage, WM_NULL},
+        };
+
+        let platform = super::WindowsPlatform::new(true)?;
+        // Windows caps a thread's queue at 10,000 posted messages by default.
+        let filled = (0..1_000_000).any(|_| {
+            // SAFETY: The message targets this thread's live platform window and carries no payload.
+            unsafe { PostMessageW(Some(platform.handle), WM_NULL, WPARAM(0), LPARAM(0)) }.is_err()
+        });
+        anyhow::ensure!(filled, "the message queue never filled up");
+
+        let completed = Rc::new(Cell::new(false));
+        platform
+            .foreground_executor
+            .spawn({
+                let completed = completed.clone();
+                async move { completed.set(true) }
+            })
+            .detach();
+
+        // SAFETY: Ends this thread's message loop below once its queue is empty.
+        unsafe { PostQuitMessage(0) };
+        while platform.inner.dispatch_next_message() {}
+        assert!(completed.get());
+        Ok(())
+    }
+
+    #[test]
+    fn dropping_the_platform_drops_pending_foreground_tasks_that_hold_it() -> anyhow::Result<()> {
+        use std::rc::Rc;
+
+        let platform = super::WindowsPlatform::new(true)?;
+        let held = Rc::new(());
+        platform
+            .foreground_executor
+            .spawn({
+                let held = held.clone();
+                let inner = platform.inner.clone();
+                async move {
+                    let _held = (held, inner);
+                    std::future::pending::<()>().await;
+                }
+            })
+            .detach();
+        drop(platform);
+        assert_eq!(Rc::strong_count(&held), 1);
+        Ok(())
+    }
+
+    #[test]
+    fn dropping_the_platform_releases_what_it_holds_before_uninitializing_ole() -> anyhow::Result<()>
+    {
+        use std::{cell::Cell, mem::DropGuard, rc::Rc};
+        use windows::Win32::System::Com::{
+            APTTYPE, APTTYPE_MAINSTA, APTTYPE_STA, APTTYPEQUALIFIER, CoGetApartmentType,
+        };
+
+        fn in_single_threaded_apartment() -> bool {
+            let mut apartment = APTTYPE::default();
+            let mut qualifier = APTTYPEQUALIFIER::default();
+            // SAFETY: Both pointers are valid for the call.
+            unsafe { CoGetApartmentType(&mut apartment, &mut qualifier) }.is_ok()
+                && matches!(apartment, APTTYPE_STA | APTTYPE_MAINSTA)
+        }
+
+        let platform = super::WindowsPlatform::new(true)?;
+        let ole_initialized_at_release = Rc::new(Cell::new(None));
+        // Stands in for a COM object, such as the drop target helper.
+        let held = DropGuard::new(ole_initialized_at_release.clone(), |initialized| {
+            initialized.set(Some(in_single_threaded_apartment()));
+        });
+        chiffon::Platform::on_open_urls(
+            &platform,
+            Box::new(move |_| {
+                let _held = &held;
+            }),
+        );
+        assert!(in_single_threaded_apartment());
+        drop(platform);
+        assert_eq!(ole_initialized_at_release.get(), Some(true));
+        assert!(!in_single_threaded_apartment());
         Ok(())
     }
 
@@ -2452,7 +2545,7 @@ mod tests {
     #[test]
     #[allow(clippy::disallowed_methods)]
     fn test_winrt_factories_survive_sequential_platform_lifetimes() {
-        const CHILD_ENV: &str = "CHIFFON_WINRT_FACTORY_CHILD";
+        const CHILD_ENV: &str = "Chiffon_WINRT_FACTORY_CHILD";
         const COMPLETED: &str = "Both WinRT platform lifetimes completed";
 
         if std::env::var_os(CHILD_ENV).is_some() {

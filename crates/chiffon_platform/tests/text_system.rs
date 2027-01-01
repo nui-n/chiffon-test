@@ -23,10 +23,8 @@ const VARIABLE_FONT: &[u8] = include_bytes!("../../chiffon/test_fonts/GpuiTestVa
 const WEIGHT_AXIS_FONT: &[u8] = include_bytes!("../../chiffon/test_fonts/GpuiTestWeightAxis.ttf");
 const IBM_PLEX: &[u8] =
     include_bytes!("../../../assets/fonts/ibm-plex-sans/IBMPlexSans-Regular.ttf");
-const NOTO_ARABIC: &[u8] =
-    include_bytes!("../../chiffon_visual_tests/fonts/noto/NotoSansArabic-Regular.ttf");
-const NOTO_HEBREW: &[u8] =
-    include_bytes!("../../chiffon_visual_tests/fonts/noto/NotoSansHebrew-Regular.ttf");
+const NOTO_ARABIC: &[u8] = include_bytes!("../../../assets/fonts/noto/NotoSansArabic-Regular.ttf");
+const NOTO_HEBREW: &[u8] = include_bytes!("../../../assets/fonts/noto/NotoSansHebrew-Regular.ttf");
 const LILEX: &[u8] = include_bytes!("../../../assets/fonts/lilex/Lilex-Regular.ttf");
 const LILEX_BOLD: &[u8] = include_bytes!("../../../assets/fonts/lilex/Lilex-Bold.ttf");
 const FEATURES_FONT: &[u8] = include_bytes!("../../chiffon/test_fonts/GpuiTestFeatures.ttf");

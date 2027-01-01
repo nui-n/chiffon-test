@@ -13,9 +13,9 @@
 - [Overview](#overview)
 - [Design Principles](#design-principles)
 - [Development](#development)
-    - [Requirements](#requirements)
-    - [Checking and Testing](#checking-and-testing)
-    - [Building](#building)
+  - [Requirements](#requirements)
+  - [Checking and Testing](#checking-and-testing)
+  - [Building](#building)
 - [Acknowledgements](#acknowledgements)
 - [License](#license)
 
@@ -25,7 +25,7 @@
 
 Chiffon は、Rust 製の軽量で柔軟な GUI アプリケーション開発ライブラリです。
 
-パフォーマンスに優れた Chiffon を独自の方針に沿って調整し、シンプルな API と実用的な機能の充実を目指しています。
+パフォーマンスに優れた GPUI を独自の方針に沿って調整し、シンプルな API と実用的な機能の充実を目指しています。
 
 ## Design Principles
 

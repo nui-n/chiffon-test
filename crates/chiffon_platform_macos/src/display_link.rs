@@ -56,8 +56,7 @@
 
 use crate::main_thread_marker;
 use anyhow::Result;
-use chiffon::{FrameRequestSource, PlatformFrameSignal};
-use chiffon_scheduler::Instant;
+use chiffon::{FrameRequestSource, Instant, PlatformFrameSignal};
 use chiffon_util::ResultExt;
 use core_graphics::display::CGDirectDisplayID;
 use dispatch2::{

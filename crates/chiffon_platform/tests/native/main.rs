@@ -2,7 +2,7 @@
 //! Cases can be sync or async and optionally take `&mut AsyncApp`.
 //! On Linux and FreeBSD enable `x11` or `wayland` and provide a display.
 //! `#[test(window_manager)]` cases require a managed desktop. Enable them
-//! with `CHIFFON_TEST_WINDOW_MANAGER=1` on a dedicated test desktop.
+//! with `Chiffon_TEST_WINDOW_MANAGER=1` on a dedicated test desktop.
 
 #![forbid(unsafe_code)]
 
@@ -20,6 +20,7 @@ cfg_select! {
         mod bounds;
         mod runner;
         mod state;
+        mod timer;
         mod transition;
         mod window;
         #[cfg(all(any(target_os = "linux", target_os = "freebsd"), feature = "x11"))]

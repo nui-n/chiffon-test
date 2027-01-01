@@ -110,7 +110,7 @@ pub trait Element: 'static + Sized {
     ///
     /// Note: inclusion in accessibility tree requires non-`None` [`id`][Element::id].
     ///
-    /// See the [accessibility guide](https://chiffon.rs/docs/app/accessibility/) for an overview.
+    /// See the [accessibility guide](https://gpui.rs/docs/app/accessibility/) for an overview.
     fn a11y_role(&self) -> Option<accesskit::Role> {
         None
     }
@@ -118,7 +118,7 @@ pub trait Element: 'static + Sized {
     /// Write accessibility properties to the given node.
     /// Called only when `a11y_role()` returns `Some`.
     ///
-    /// See the [accessibility guide](https://chiffon.rs/docs/app/accessibility/) for an overview.
+    /// See the [accessibility guide](https://gpui.rs/docs/app/accessibility/) for an overview.
     fn write_a11y_info(&self, _node: &mut accesskit::Node) {}
 
     /// Add synthetic child nodes to an [`Element`] that has an
@@ -128,7 +128,7 @@ pub trait Element: 'static + Sized {
     /// correspond to any Chiffon element. For example, a custom text field element
     /// may want to inject synthetic child nodes for the text content.
     ///
-    /// See [Synthetic children](https://chiffon.rs/docs/app/accessibility/#synthetic-children) in
+    /// See [Synthetic children](https://gpui.rs/docs/app/accessibility/#synthetic-children) in
     /// the accessibility guide for more detail.
     fn a11y_synthetic_children(
         &mut self,
@@ -1040,7 +1040,7 @@ mod global_element_id_tests {
                 cx.update_window(window, |_, window, cx| {
                     window.refresh();
                     let started = std::time::Instant::now();
-                    window.draw(cx).clear(cx);
+                    window.draw(cx);
                     started.elapsed()
                 })
                 .unwrap()
@@ -1160,7 +1160,7 @@ mod a11y_rect_tests {
         cx.simulate_accessibility_activation();
         cx.update(|window, cx| {
             window.refresh();
-            window.draw(cx).clear(cx);
+            window.draw(cx);
 
             let update = window.last_a11y_tree_update().unwrap();
             let (_, node) = update

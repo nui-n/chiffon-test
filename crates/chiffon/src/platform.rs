@@ -92,7 +92,7 @@ use anyhow::Context as _;
 use anyhow::Result;
 #[cfg(any(target_os = "linux", target_os = "freebsd", target_os = "illumos"))]
 use anyhow::bail;
-use chiffon_scheduler::{Instant, Runnable, RunnableMeta};
+use chiffon_scheduler::{Instant, ParkGuard, Runnable, RunnableMeta};
 use chiffon_util::collections::FxHashMap;
 use futures::channel::oneshot;
 use raw_window_handle::{HasDisplayHandle, HasWindowHandle};
@@ -117,6 +117,20 @@ use std::{
 };
 use strum::EnumIter;
 use uuid::Uuid;
+
+/// Calls the callback in `slot` without borrowing the state, since it can call back
+/// into the platform. Keeps a replacement that was registered during the call.
+/// Returns `None` if there is no callback, or if it is already running.
+fn with_callback<S, F: ?Sized, R>(
+    state: &RefCell<S>,
+    slot: fn(&mut S) -> &mut Option<Box<F>>,
+    call: impl FnOnce(&mut F) -> R,
+) -> Option<R> {
+    let mut callback = slot(&mut state.borrow_mut()).take()?;
+    let result = call(&mut callback);
+    slot(&mut state.borrow_mut()).get_or_insert(callback);
+    Some(result)
+}
 
 /// Whether the platform is presenting a window's frames.
 ///
@@ -158,7 +172,6 @@ impl WindowVisibility {
 /// A change to the connected displays, reported through
 /// [`App::observe_displays`](crate::App::observe_displays).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-#[non_exhaustive]
 pub enum DisplayEvent {
     /// A display was connected.
     Added(DisplayId),
@@ -471,7 +484,8 @@ pub trait Platform: 'static {
     /// of the OS-wide setting. Pass `None` to clear the override and follow the system
     /// again. The override is reflected by [`Platform::window_appearance`].
     ///
-    /// Supported on macOS and Windows. Other platforms ignore the override.
+    /// Supported on macOS, Windows and the test platform. Other platforms ignore the
+    /// override.
     fn set_window_appearance(&self, _appearance: Option<WindowAppearance>) {}
 
     /// Returns the window button layout configuration when supported.
@@ -1341,7 +1355,6 @@ pub enum TextInputStateChange {
 }
 
 /// The result of [`PlatformWindow::draw`].
-#[non_exhaustive]
 #[derive(Debug, Copy, Clone, Eq, PartialEq, Hash)]
 pub enum DrawOutcome {
     /// The scene was submitted for presentation.
@@ -1470,10 +1483,11 @@ pub trait PlatformWindow: HasWindowHandle + HasDisplayHandle {
     fn window_controls(&self) -> WindowControls {
         WindowControls::default()
     }
-    /// Registers the callback that identifies the window control under the pointer.
+    /// Registers the callback that identifies the window control at a point in
+    /// logical client coordinates.
     fn on_hit_test_window_control(
         &self,
-        _callback: Box<dyn FnMut() -> Option<crate::WindowControlArea>>,
+        _callback: Box<dyn FnMut(Point<Pixels>) -> Option<crate::WindowControlArea>>,
     ) {
     }
     fn start_window_move(&self) {}
@@ -1761,9 +1775,6 @@ fn run_blocking(runnable: RunnableVariant) {
 }
 
 #[doc(hidden)]
-pub type TimerResolutionGuard = chiffon_util::Deferred<Box<dyn FnOnce() + Send>>;
-
-#[doc(hidden)]
 pub enum TasksIncluded {
     OnlyCompleted,
     CompletedAndRunning,
@@ -1783,17 +1794,7 @@ pub trait PlatformDispatcher: Send + Sync {
         }
     }
 
-    fn dispatch_on_main_thread(&self, runnable: RunnableVariant, priority: Priority);
     fn dispatch_after(&self, duration: Duration, runnable: RunnableVariant);
-
-    fn dispatch_on_main_thread_when_idle(
-        &self,
-        runnable: RunnableVariant,
-        timeout: Option<Duration>,
-    ) {
-        let _ = timeout;
-        self.dispatch_on_main_thread(runnable, Priority::Low);
-    }
 
     fn idle_time_remaining(&self) -> Option<Duration> {
         None
@@ -1812,8 +1813,8 @@ pub trait PlatformDispatcher: Send + Sync {
         Instant::now()
     }
 
-    fn increase_timer_resolution(&self) -> TimerResolutionGuard {
-        chiffon_util::defer(Box::new(|| {}))
+    fn increase_timer_resolution(&self) -> Option<ParkGuard> {
+        None
     }
 }
 
@@ -3145,7 +3146,8 @@ pub struct WindowOptions {
     /// The platform may ignore requests it cannot satisfy.
     pub window_decorations: Option<WindowDecorations>,
 
-    /// Window icon in BGRA order (X11 only).
+    /// Window icon in BGRA order. Used on X11, and on Wayland compositors that support
+    /// `xdg-toplevel-icon-v1`. Wayland needs a square image: no icon is set otherwise.
     pub icon: Option<Arc<crate::BgraImage>>,
 
     /// Tab group name, allows opening the window as a native tab on macOS 10.12+. Windows with the same tabbing identifier will be grouped together.
@@ -3206,8 +3208,7 @@ pub struct WindowParams {
     #[cfg_attr(any(target_os = "linux", target_os = "freebsd"), allow(dead_code))]
     pub show: bool,
 
-    /// An image to set as the window icon (x11 only)
-    #[cfg_attr(feature = "wayland", allow(dead_code))]
+    /// An image to set as the window icon (X11 and Wayland)
     pub icon: Option<Arc<crate::BgraImage>>,
 
     #[cfg_attr(feature = "wayland", allow(dead_code))]
@@ -3414,6 +3415,9 @@ pub struct PathPromptOptions {
     pub directories: bool,
     /// Should the prompt allow multiple files to be selected?
     pub multiple: bool,
+    /// Suggests where the file picker should open. The platform may ignore
+    /// this hint. Use `None` to keep the platform default.
+    pub starting_directory: Option<PathBuf>,
     /// The prompt to show to a user when selecting a path
     pub prompt: Option<SharedString>,
 }

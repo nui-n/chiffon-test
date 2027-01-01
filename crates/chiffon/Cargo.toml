@@ -9,8 +9,6 @@ repository.workspace = true
 keywords = ["gui", "ui", "desktop", "gpu", "cross-platform"]
 categories = ["gui"]
 readme = "README.md"
-# The examples load this at runtime; it is most of the packaged size.
-exclude = ["examples/image/black-cat-typing.gif"]
 # Links no native library. `links` lets `build.rs` pass this crate's source
 # directory to `chiffon_renderer_metal`'s build script as `DEP_CHIFFON_ROOT`.
 links = "chiffon"
@@ -55,6 +53,7 @@ test-support = [
 bench-support = [
     "headless-renderer",
     "profiler",
+    "chiffon_scheduler/bench-support",
     "dep:criterion",
     "dep:bench_metrics",
 ]
@@ -112,7 +111,6 @@ itertools.workspace = true
 jiff.workspace = true
 log.workspace = true
 num_cpus = "1.13"
-parking = "2.0.0"
 parking_lot.workspace = true
 postage = { workspace = true, features = ["blocking"], optional = true }
 proptest = { workspace = true, optional = true }
@@ -144,7 +142,6 @@ thiserror.workspace = true
 unicode-segmentation.workspace = true
 chiffon_util.workspace = true
 hdrhistogram = { workspace = true, optional = true }
-waker-fn = "1.2.0"
 lyon_path = "1.0.19"
 pin-project = "1.1.10"
 spin.workspace = true
@@ -224,108 +221,3 @@ ignored = ["getrandom", "objc2", "objc2-metal"]
 name = "test_platform"
 path = "tests/test_platform/main.rs"
 harness = false
-
-[[example]]
-name = "native_view"
-path = "examples/native_view.rs"
-
-[[example]]
-name = "native_view_appkit_field"
-path = "examples/native_view_appkit_field.rs"
-
-[[example]]
-name = "hello_world"
-path = "examples/hello_world.rs"
-
-[[example]]
-name = "move_entity_between_windows"
-path = "examples/move_entity_between_windows.rs"
-
-[[example]]
-name = "image"
-path = "examples/image/image.rs"
-
-[[example]]
-name = "input"
-path = "examples/input.rs"
-
-[[example]]
-name = "on_window_close_quit"
-path = "examples/on_window_close_quit.rs"
-
-[[example]]
-name = "window_movable"
-path = "examples/window_movable.rs"
-
-[[example]]
-name = "opacity"
-path = "examples/opacity.rs"
-
-[[example]]
-name = "pattern"
-path = "examples/pattern.rs"
-
-[[example]]
-name = "set_menus"
-path = "examples/set_menus.rs"
-
-[[example]]
-name = "system_notifications"
-path = "examples/system_notifications.rs"
-
-
-[[example]]
-name = "shadow"
-path = "examples/shadow.rs"
-
-[[example]]
-name = "svg"
-path = "examples/svg/svg.rs"
-
-[[example]]
-name = "tab_stop"
-path = "examples/tab_stop.rs"
-
-[[example]]
-name = "text"
-path = "examples/text.rs"
-
-[[example]]
-name = "text_wrapper"
-path = "examples/text_wrapper.rs"
-
-[[example]]
-name = "tree"
-path = "examples/tree.rs"
-
-[[example]]
-name = "uniform_list"
-path = "examples/uniform_list.rs"
-
-[[example]]
-name = "window_shadow"
-path = "examples/window_shadow.rs"
-
-[[example]]
-name = "grid_layout"
-path = "examples/grid_layout.rs"
-
-[[example]]
-name = "list_example"
-path = "examples/list_example.rs"
-
-[[example]]
-name = "mouse_pressure"
-path = "examples/mouse_pressure.rs"
-
-[[example]]
-name = "a11y"
-path = "examples/a11y.rs"
-
-[[example]]
-name = "view_example"
-path = "examples/view_example/view_example_main.rs"
-
-[[example]]
-name = "toggle_headless"
-path = "examples/toggle_headless.rs"

@@ -42,7 +42,7 @@ use crate::display::{
 use crate::graphics::{GraphicsRenderer, WindowGraphics};
 use crate::keyboard::{current_capslock, current_modifiers};
 use crate::messages::{
-    WM_CHIFFON_SHOW_WINDOW_MENU, WM_CHIFFON_START_EXTERNAL_DRAG, WM_CHIFFON_START_WINDOW_DRAG,
+    WM_Chiffon_SHOW_WINDOW_MENU, WM_Chiffon_START_EXTERNAL_DRAG, WM_Chiffon_START_WINDOW_DRAG,
 };
 use crate::platform::WindowsPlatformInner;
 use crate::system_settings::WindowsSystemSettings;
@@ -174,7 +174,7 @@ struct WindowsWindowState {
     last_reported_modifiers: Cell<Option<Modifiers>>,
     last_reported_capslock: Cell<Option<Capslock>>,
     hovered: Cell<bool>,
-    mouse_tracking: Cell<bool>,
+    mouse_tracking: Cell<Option<MouseArea>>,
     last_visibility: Cell<Option<WindowVisibility>>,
     direct_manipulation: DirectManipulationHandler,
 
@@ -203,7 +203,7 @@ struct WindowsWindowState {
     a11y: A11yState,
     mouse_position: Cell<Point<Pixels>>,
     /// The `CF_HDROP` data of a drag that `start_external_drag` accepted, waiting for
-    /// `WM_CHIFFON_START_EXTERNAL_DRAG` to start the OS drag outside of Chiffon's update.
+    /// `WM_Chiffon_START_EXTERNAL_DRAG` to start the OS drag outside of Chiffon's update.
     pending_external_drag: RefCell<Option<Owned<HGLOBAL>>>,
 }
 
@@ -275,7 +275,7 @@ impl WindowsWindowState {
             last_reported_modifiers: Cell::new(last_reported_modifiers),
             last_reported_capslock: Cell::new(last_reported_capslock),
             hovered: Cell::new(hovered),
-            mouse_tracking: Cell::new(false),
+            mouse_tracking: Cell::new(None),
             last_visibility: Cell::new(None),
             renderer: RefCell::new(renderer),
             force_render_pending: Cell::new(false),
@@ -633,7 +633,7 @@ impl WindowsWindowInner {
         unsafe {
             PostMessageW(
                 Some(self.hwnd),
-                WM_CHIFFON_START_WINDOW_DRAG,
+                WM_Chiffon_START_WINDOW_DRAG,
                 WPARAM(self.resources.validation_number),
                 LPARAM(hit as isize),
             )
@@ -647,7 +647,7 @@ impl WindowsWindowInner {
         unsafe {
             PostMessageW(
                 Some(self.hwnd),
-                WM_CHIFFON_SHOW_WINDOW_MENU,
+                WM_Chiffon_SHOW_WINDOW_MENU,
                 WPARAM(self.resources.validation_number),
                 screen_position,
             )
@@ -811,7 +811,8 @@ struct Callbacks {
     display_changed: Cell<Option<Box<dyn FnMut()>>>,
     should_close: Cell<Option<Box<dyn FnMut() -> bool>>>,
     close: Cell<Option<Box<dyn FnOnce()>>>,
-    hit_test_window_control: Cell<Option<Box<dyn FnMut() -> Option<WindowControlArea>>>>,
+    hit_test_window_control:
+        Cell<Option<Box<dyn FnMut(Point<Pixels>) -> Option<WindowControlArea>>>>,
     appearance_changed: Cell<Option<Box<dyn FnMut()>>>,
 }
 
@@ -1497,7 +1498,10 @@ impl PlatformWindow for WindowsWindow {
         self.state.callbacks.close.set(Some(callback));
     }
 
-    fn on_hit_test_window_control(&self, callback: Box<dyn FnMut() -> Option<WindowControlArea>>) {
+    fn on_hit_test_window_control(
+        &self,
+        callback: Box<dyn FnMut(Point<Pixels>) -> Option<WindowControlArea>>,
+    ) {
         self.inner
             .state
             .callbacks
@@ -1626,7 +1630,7 @@ impl PlatformWindow for WindowsWindow {
         let posted = unsafe {
             PostMessageW(
                 Some(self.hwnd),
-                WM_CHIFFON_START_EXTERNAL_DRAG,
+                WM_Chiffon_START_EXTERNAL_DRAG,
                 WPARAM(self.resources.validation_number),
                 LPARAM(0),
             )
@@ -1934,6 +1938,13 @@ fn drop_files_global(paths: &FileDragPaths) -> Result<Owned<HGLOBAL>> {
     files.into_global()
 }
 
+/// The part of a window whose pointer moves and leaves Windows reports separately.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum MouseArea {
+    Client,
+    NonClient,
+}
+
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 enum CaptionButton {
     Minimize,
@@ -2237,7 +2248,7 @@ impl WindowBorderOffset {
     }
 }
 
-const WINDOW_CLASS_NAME: PCWSTR = w!("Chiffon::Window");
+const WINDOW_CLASS_NAME: PCWSTR = w!("chiffon::Window");
 
 fn register_window_class(icon_handle: HICON) {
     static ONCE: Once = Once::new();
@@ -2815,7 +2826,7 @@ mod tests {
 
     #[test]
     fn a_forced_frame_during_a_synchronous_chiffon_draw_is_retried() -> anyhow::Result<()> {
-        use crate::messages::WM_CHIFFON_FORCE_UPDATE_WINDOW;
+        use crate::messages::WM_Chiffon_FORCE_UPDATE_WINDOW;
         use chiffon::{AppContext, WindowBounds};
         use std::rc::Rc;
         use windows::Win32::{Foundation::WPARAM, UI::WindowsAndMessaging::SendMessageW};
@@ -2845,11 +2856,11 @@ mod tests {
                 task.set(Some(Box::new(move |_| {
                     // SAFETY: The test owns this live HWND. The recovery redraw carries no pointers.
                     unsafe {
-                        SendMessageW(hwnd, WM_CHIFFON_FORCE_UPDATE_WINDOW, Some(validation), None);
+                        SendMessageW(hwnd, WM_Chiffon_FORCE_UPDATE_WINDOW, Some(validation), None);
                     }
                 })));
                 // A synchronous Chiffon draw, unlike WM_PAINT, does not hold DrawCoordinator.
-                cx.update_window(outer.into(), |_, window, cx| window.draw(cx).clear(cx))?;
+                cx.update_window(outer.into(), |_, window, cx| window.draw(cx))?;
                 anyhow::ensure!(task.take().is_none() && !rendered.get());
                 anyhow::ensure!(
                     request_frames(&vsync, &worker) && is_invalidated(hwnd),
@@ -3503,7 +3514,7 @@ mod tests {
                     .hit_test_window_control
                     .set(Some(Box::new({
                         let hit_tests = hit_tests.clone();
-                        move || {
+                        move |_| {
                             hit_tests.update(|count| count + 1);
                             Some(WindowControlArea::Close)
                         }
@@ -3652,6 +3663,45 @@ mod tests {
     }
 
     #[test]
+    fn caption_hit_test_uses_the_requested_client_point() -> anyhow::Result<()> {
+        use chiffon::WindowControlArea;
+        use std::rc::Rc;
+        use windows::Win32::{
+            Foundation::{LPARAM, POINT},
+            Graphics::Gdi::ClientToScreen,
+            UI::WindowsAndMessaging::{SendMessageW, WM_NCHITTEST},
+        };
+
+        let (hit, observed, expected) = with_custom_title_bar(|window, hwnd, _, platform| {
+            let inner = platform.window_for_test(hwnd).unwrap();
+            let observed = Rc::new(Cell::new(None));
+            inner
+                .state
+                .callbacks
+                .hit_test_window_control
+                .set(Some(Box::new({
+                    let observed = observed.clone();
+                    move |position| {
+                        observed.set(Some(position));
+                        Some(WindowControlArea::Close)
+                    }
+                })));
+            let mut screen = POINT { x: 64, y: 48 };
+            let expected = crate::util::logical_point(64., 48., window.scale_factor());
+            // SAFETY: The HWND belongs to this thread and screen is writable.
+            let hit = unsafe {
+                ClientToScreen(hwnd, &mut screen).ok().unwrap();
+                let point = LPARAM((screen.x as u16 as u32 | (screen.y as u32) << 16) as isize);
+                SendMessageW(hwnd, WM_NCHITTEST, None, Some(point)).0
+            };
+            (hit, observed.get(), expected)
+        })?;
+        assert_eq!(hit, HTCLOSE as isize);
+        assert_eq!(observed, Some(expected));
+        Ok(())
+    }
+
+    #[test]
     fn captured_caption_release_respects_resize_border() -> anyhow::Result<()> {
         use chiffon::{DispatchEventResult, PlatformInput, WindowControlArea};
         use std::rc::Rc;
@@ -3686,7 +3736,7 @@ mod tests {
                     .state
                     .callbacks
                     .hit_test_window_control
-                    .set(Some(Box::new(|| Some(WindowControlArea::Close))));
+                    .set(Some(Box::new(|_| Some(WindowControlArea::Close))));
                 let border = SendMessageW(hwnd, WM_NCHITTEST, None, Some(pack(edge))).0;
                 ScreenToClient(hwnd, &mut edge).ok().unwrap();
                 (down, edge, border)
@@ -3707,7 +3757,7 @@ mod tests {
                     .hit_test_window_control
                     .set(Some(Box::new({
                         let hit = hit.clone();
-                        move || hit.get()
+                        move |_| hit.get()
                     })));
                 inner.state.callbacks.input.set(Some(Box::new(move |event| {
                     if matches!(event, PlatformInput::MouseUp(_)) {
@@ -3850,7 +3900,7 @@ mod tests {
     }
 
     fn dispatch_cursor_refresh(platform_window: super::HWND) -> bool {
-        use crate::messages::WM_CHIFFON_REFRESH_CURSOR;
+        use crate::messages::WM_Chiffon_REFRESH_CURSOR;
         use windows::Win32::UI::WindowsAndMessaging::{
             DispatchMessageW, MSG, PM_REMOVE, PeekMessageW,
         };
@@ -3861,8 +3911,8 @@ mod tests {
             if !PeekMessageW(
                 &mut msg,
                 Some(platform_window),
-                WM_CHIFFON_REFRESH_CURSOR,
-                WM_CHIFFON_REFRESH_CURSOR,
+                WM_Chiffon_REFRESH_CURSOR,
+                WM_Chiffon_REFRESH_CURSOR,
                 PM_REMOVE,
             )
             .as_bool()
@@ -4404,7 +4454,7 @@ mod tests {
 
     #[test]
     fn interactive_move_and_resize_post_native_hit_targets() -> anyhow::Result<()> {
-        use crate::messages::WM_CHIFFON_START_WINDOW_DRAG;
+        use crate::messages::WM_Chiffon_START_WINDOW_DRAG;
         use chiffon::ResizeEdge;
         use windows::Win32::UI::WindowsAndMessaging::{
             HTBOTTOM, HTBOTTOMLEFT, HTBOTTOMRIGHT, HTCAPTION, HTLEFT, HTRIGHT, HTTOP, HTTOPLEFT,
@@ -4419,8 +4469,8 @@ mod tests {
                     PeekMessageW(
                         &mut msg,
                         Some(hwnd),
-                        WM_CHIFFON_START_WINDOW_DRAG,
-                        WM_CHIFFON_START_WINDOW_DRAG,
+                        WM_Chiffon_START_WINDOW_DRAG,
+                        WM_Chiffon_START_WINDOW_DRAG,
                         PM_REMOVE,
                     )
                 }
@@ -4448,7 +4498,7 @@ mod tests {
 
     #[test]
     fn custom_caption_requests_the_window_menu_at_the_release_point() -> anyhow::Result<()> {
-        use crate::messages::WM_CHIFFON_SHOW_WINDOW_MENU;
+        use crate::messages::WM_Chiffon_SHOW_WINDOW_MENU;
         use crate::util::HiLoWord;
         use chiffon::DispatchEventResult;
         use windows::Win32::{
@@ -4469,8 +4519,8 @@ mod tests {
                         PeekMessageW(
                             &mut msg,
                             Some(hwnd),
-                            WM_CHIFFON_SHOW_WINDOW_MENU,
-                            WM_CHIFFON_SHOW_WINDOW_MENU,
+                            WM_Chiffon_SHOW_WINDOW_MENU,
+                            WM_Chiffon_SHOW_WINDOW_MENU,
                             PM_REMOVE,
                         )
                     }
@@ -4725,7 +4775,7 @@ mod tests {
             core::w,
         };
 
-        const CHILD_ENV: &str = "CHIFFON_TEST_MAXIMIZED_SHELL_LAUNCH";
+        const CHILD_ENV: &str = "Chiffon_TEST_MAXIMIZED_SHELL_LAUNCH";
         if std::env::var_os(CHILD_ENV).is_none() {
             // Only a process's first `ShowWindow` call uses the show command its
             // launcher supplied, so open the window in a process of its own.

@@ -76,7 +76,7 @@ mod window_context;
 #[cfg(feature = "profiler")]
 mod debug_overlay;
 
-#[cfg(chiffon_hot_reload)]
+#[cfg(gpui_hot_reload)]
 mod hot_reload;
 pub mod queue;
 
@@ -85,8 +85,6 @@ pub mod randomized_element_tree;
 
 #[cfg(any(test, feature = "test-support", feature = "bench-support"))]
 mod bench;
-#[cfg(any(test, feature = "test-support", feature = "bench-support"))]
-mod seeds;
 
 #[cfg(any(test, feature = "test-support"))]
 pub mod test;
@@ -115,9 +113,12 @@ pub use chiffon_macros::{
     overflow_style_methods, padding_style_methods, position_style_methods, property_test,
     register_action, test, visibility_style_methods,
 };
+#[cfg(any(test, feature = "test-support", feature = "bench-support"))]
+pub use chiffon_scheduler::calculate_seeds;
 pub use chiffon_scheduler::{
-    DedicatedBuilder, DedicatedExecutor, FallibleTask, Instant,
-    LocalExecutor as SchedulerLocalExecutor, Priority, RunnableMeta, Task, ThreadPriority, Timer,
+    Coalesced, DedicatedBuilder, DedicatedExecutor, FallibleTask, Instant, LocalDispatch,
+    LocalExecutor as SchedulerLocalExecutor, NextIdleTurn, NotifyMode, PerTurn, Priority,
+    RunnableMeta, Task, ThreadPriority, Timer, TurnKind, WakeStatus,
 };
 pub use chiffon_shared_string::SharedString;
 pub use chiffon_util::arc_cow::ArcCow;
@@ -134,7 +135,7 @@ pub use action::{
 #[doc(hidden)]
 pub use action::{MacroActionBuilder, MacroActionData};
 pub(crate) use app::AppCell;
-#[cfg(any(test, feature = "test-support", chiffon_leak_detection))]
+#[cfg(any(test, feature = "test-support", gpui_leak_detection))]
 pub use app::LeakDetectorSnapshot;
 #[doc(hidden)]
 #[cfg_attr(not(target_os = "macos"), expect(deprecated))]
@@ -182,8 +183,8 @@ pub use elements::{__hash_text_macro_location_unstable_do_not_use, InteractiveTe
 pub use elements::{
     Anchored, AnchoredFitMode, AnchoredPositionMode, AnchoredState, Animation, AnimationElement,
     AnimationExt, Canvas, ContainerQuery, Deferred, DeferredScrollToItem, Div, DivFrameState,
-    DivInspectorState, DragMoveEvent, ElementClickedState, ElementHoverState, FollowMode,
-    HoverListenerMode, ImageCacheElement, ImageStyle, Img, ImgLayoutState, InteractiveElement,
+    DivInspectorState, DragMoveEvent, ElementClickedState, FollowMode, HoverListenerMode,
+    ImageCacheElement, ImageStyle, Img, ImgLayoutState, InteractiveElement,
     InteractiveElementState, InteractiveText, Interactivity, ItemSize, LOADING_DELAY, List,
     ListAlignment, ListHorizontalSizingBehavior, ListMeasuringBehavior, ListOffset,
     ListPrepaintState, ListScrollEvent, ListSizingBehavior, ListState, ScrollAnchor, ScrollHandle,
@@ -235,6 +236,8 @@ pub use platform::ActivationPolicy;
 pub use platform::HeadlessRendererFactory;
 #[cfg(any(test, feature = "headless-renderer"))]
 pub use platform::PlatformHeadlessRenderer;
+#[doc(inline)]
+pub use platform::RunnableVariant;
 #[cfg(any(test, feature = "test-support", feature = "bench-support"))]
 pub use platform::ThreadedDispatcher;
 #[cfg(all(not(target_family = "wasm"), any(test, feature = "test-support")))]
@@ -271,10 +274,9 @@ pub use platform::{
 pub use platform::{GpuStats, GpuStatsUnsupported};
 #[expect(deprecated)]
 pub use platform::{OwnedMenu, OwnedMenuItem, OwnedOsMenu};
-#[doc(inline)]
-pub use platform::{RunnableVariant, TimerResolutionGuard};
 #[cfg(any(test, feature = "test-support"))]
 pub use platform::{TestPlatform, TestWindow};
+pub use platform_scheduler::ForegroundSession;
 pub use profiler::{
     ActionStatistics, ActionTiming, ActiveTiming, GLOBAL_THREAD_TIMINGS, GlobalThreadTimings,
     GuardedTaskTimings, ProfilingCollector, SerializedLocation, SerializedTaskTiming,
@@ -298,8 +300,6 @@ pub use scene::{
     PrimitiveBatch, Quad, Scene, Shadow, SpriteAnimationId, SubpixelSprite, Underline, quad_depth,
     quad_depth_scale,
 };
-#[cfg(any(test, feature = "test-support", feature = "bench-support"))]
-pub use seeds::calculate_seeds;
 pub use shared_uri::SharedUri;
 pub use spring::{
     AnimationPhase, Interpolate, SpringAnimation, SpringConfig, SpringPlayback, SpringState,
@@ -320,8 +320,6 @@ pub use svg_renderer::{
     SvgTextFont,
 };
 pub use taffy::{AvailableSpace, LayoutId};
-#[cfg(all(not(target_family = "wasm"), any(test, feature = "test-support")))]
-pub use test::TestForegroundExecutorExt;
 #[cfg(any(test, feature = "test-support"))]
 pub use test::{
     Observation, TestBackgroundExecutorExt, TestEntityExt, apply_seed_to_proptest_config, observe,
@@ -347,12 +345,12 @@ pub use view::{AnyView, AnyWeakView, EmptyView, View};
 #[cfg(debug_assertions)]
 pub use window::DebugBelow;
 pub use window::{
-    A11ySubtreeBuilder, AnyWindowHandle, ArenaClearNeeded, DEFAULT_WINDOW_SIZE, DismissEvent,
-    DispatchEventResult, DispatchPhase, ElementId, FallbackPromptRenderer, FocusOutEvent,
-    Focusable, Hitbox, HitboxBehavior, ManagedView, NativeView, PaintQuad, PendingInputStatus,
+    A11ySubtreeBuilder, AnyWindowHandle, DEFAULT_WINDOW_SIZE, DismissEvent, DispatchEventResult,
+    DispatchPhase, ElementId, FallbackPromptRenderer, FocusOutEvent, Focusable, Hitbox,
+    HitboxBehavior, ManagedView, NativeView, PaintQuad, PendingInputStatus,
     PendingInputTimeoutStatus, Prompt, PromptHandle, PromptResponse, RenderablePromptHandle,
-    TooltipId, Window, WindowControlArea, WindowHandle, WindowId, fallback_prompt_renderer, fill,
-    outline, quad,
+    TooltipId, ViewCopy, Window, WindowControlArea, WindowHandle, WindowId,
+    fallback_prompt_renderer, fill, outline, quad,
 };
 
 pub use window_context::WindowContext;

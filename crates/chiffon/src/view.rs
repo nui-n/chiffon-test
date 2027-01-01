@@ -3,7 +3,7 @@ use crate::{
     EntityId, GlobalElementId, InspectorElementId, IntoElement, LayoutId, Pixels, Render,
     RenderOnce, Style, StyleRefinement, WeakEntity,
 };
-use crate::{Empty, Window};
+use crate::{Empty, ViewCopy, Window};
 use anyhow::Result;
 use refineable::Refineable;
 use std::{
@@ -92,14 +92,14 @@ impl View for AnyView {
         Some(self.entity.entity_id())
     }
 
-    #[cfg(not(chiffon_hot_reload))]
+    #[cfg(not(gpui_hot_reload))]
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         (self.render)(&self, window, cx)
     }
 
     // The stored function pointer was captured from the original binary, so it must be looked up
     // in the jump table to reach the patched render.
-    #[cfg(chiffon_hot_reload)]
+    #[cfg(gpui_hot_reload)]
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         subsecond::HotFn::current(self.render).call((&self, window, cx))
     }
@@ -258,6 +258,8 @@ pub struct ViewElement<V: View> {
     view: Option<V>,
     entity_id: Option<EntityId>,
     cached_style: Option<StyleRefinement>,
+    /// The copy that prepaint recorded or reused. `None` if the view wasn't cached this frame.
+    copy: Option<ViewCopy>,
     #[cfg(feature = "profiler")]
     view_type_name: &'static str,
     #[cfg(debug_assertions)]
@@ -280,6 +282,7 @@ impl<V: View> ViewElement<V> {
         ViewElement {
             entity_id,
             cached_style: None,
+            copy: None,
             #[cfg(feature = "profiler")]
             view_type_name,
             view: Some(view),
@@ -303,7 +306,7 @@ impl<V: View> ViewElement<V> {
     }
 }
 
-#[cfg(not(chiffon_hot_reload))]
+#[cfg(not(gpui_hot_reload))]
 #[inline]
 fn render_view<V: View>(view: V, window: &mut Window, cx: &mut App) -> AnyElement {
     view.render(window, cx).into_any_element()
@@ -311,7 +314,7 @@ fn render_view<V: View>(view: V, window: &mut Window, cx: &mut App) -> AnyElemen
 
 /// Every view and component render passes through this hot-patchable boundary, so the
 /// patched code for that render and everything it calls runs on the next frame.
-#[cfg(chiffon_hot_reload)]
+#[cfg(gpui_hot_reload)]
 fn render_view<V: View>(view: V, window: &mut Window, cx: &mut App) -> AnyElement {
     #[inline(never)]
     fn render_view_impl<V: View>(view: V, window: &mut Window, cx: &mut App) -> AnyElement {
@@ -384,7 +387,7 @@ impl<V: View> Element for ViewElement<V> {
             // Stateful path.
             #[cfg(feature = "profiler")]
             let start = window.begin_view_profile();
-            let prepainted = window.prepaint_view(
+            let (prepainted, copy) = window.prepaint_view(
                 entity_id,
                 global_id,
                 bounds,
@@ -392,6 +395,7 @@ impl<V: View> Element for ViewElement<V> {
                 cx,
                 &mut |window, cx| render_view(self.view.take().unwrap(), window, cx),
             );
+            self.copy = copy;
             #[cfg(feature = "profiler")]
             window.end_view_profile(
                 start,
@@ -419,13 +423,7 @@ impl<V: View> Element for ViewElement<V> {
             // Stateful path.
             #[cfg(feature = "profiler")]
             let start = window.begin_view_profile();
-            window.paint_view(
-                entity_id,
-                self.cached_style.is_some(),
-                global_id,
-                element,
-                cx,
-            );
+            window.paint_view(entity_id, self.copy, global_id, element, cx);
             #[cfg(feature = "profiler")]
             window.end_view_profile(
                 start,
