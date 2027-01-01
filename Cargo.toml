@@ -46,7 +46,7 @@ accesskit = { version = "0.25.2", features = ["enumn"] }
 accesskit_macos = "0.27.3"
 accesskit_unix = "0.24"
 accesskit_windows = "0.35"
-anyhow = "1.0.86"
+anyhow = "1.0"
 ashpd = { version = "0.14", default-features = false, features = [
     "async-io",
     "inhibit",

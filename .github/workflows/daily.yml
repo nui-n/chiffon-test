@@ -9,8 +9,8 @@ permissions:
   contents: read
 
 jobs:
-  advisories:
-    name: Security Advisories
+  security:
+    name: Security advisories
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -23,5 +23,6 @@ jobs:
         with:
           tool: cargo-deny@0.22
 
-      - name: Check security advisories
+      - name: Check dependencies
         run: cargo deny check advisories
+        shell: bash
